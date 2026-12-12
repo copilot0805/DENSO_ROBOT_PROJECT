@@ -1,0 +1,9 @@
+# Vị trí ban đầu của robot ảo (rad)
+initial_positions:
+  joint_1: 0
+  joint_2: 0
+  joint_3: 0
+  joint_4: 0
+  joint_5: 0
+  joint_6: 0
+  gripper_gear_right_joint: 0.087266

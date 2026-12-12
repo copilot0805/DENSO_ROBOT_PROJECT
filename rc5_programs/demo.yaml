@@ -1,0 +1,12 @@
+# Chương trình dạy tay RC5 (rc5_teach). Sửa tay được; xem rc5_teach/program.py.
+format: 1
+name: demo
+created: '2026-12-12T20:46:18'
+frame: base_link
+steps:
+- type: joints
+  deg: [-49.94, 25.25, 17.109, -2.18, -41.01, 50.801]
+- type: joints
+  deg: [-49.94, 25.25, 17.11, -2.18, -41.01, 50.801]
+- type: joints
+  deg: [-49.94, 25.25, 17.11, -2.18, -41.01, 50.801]

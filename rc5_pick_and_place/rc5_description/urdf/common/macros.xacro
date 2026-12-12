@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="rc5">
+
+  <!-- Define rc5_link macro -->
+  <xacro:macro name="rc5_link"
+    params="name origin_xyz origin_rpy material_name inertia_origin_xyz inertia_origin_rpy mass ixx iyy izz ixy iyz ixz">
+    <link name="${name}">
+      <visual>
+        <origin xyz="${origin_xyz}" rpy="${origin_rpy}" />
+        <geometry>
+          <mesh filename="package://rc5_description/meshes/${name}.STL" />
+        </geometry>
+        <material name="${material_name}" />
+      </visual>
+      <collision>
+        <origin xyz="${origin_xyz}" rpy="${origin_rpy}" />
+        <geometry>
+          <mesh filename="package://rc5_description/meshes/${name}.STL" />
+        </geometry>
+      </collision>
+      <inertial>
+        <origin xyz="${inertia_origin_xyz}" rpy="${inertia_origin_rpy}" />
+        <mass value="${mass}" />
+        <inertia ixx="${ixx}" iyy="${iyy}" izz="${izz}" ixy="${ixy}" iyz="${iyz}" ixz="${ixz}" />
+      </inertial>
+
+    </link>
+  </xacro:macro>
+
+  <!-- Define rc5_joint macro with a default value for axis_xyz -->
+    <xacro:macro name="rc5_joint"
+    params="name type parent child origin_xyz origin_rpy axis_xyz='0 0 0' limit_u limit_l limit_e limit_v damping friction mimic">
+    <joint name="${name}" type="${type}">
+      <parent link="${parent}" />
+      <child link="${child}" />
+      <origin xyz="${origin_xyz}" rpy="${origin_rpy}" />
+      <axis xyz="${axis_xyz}" />
+      <limit upper="${limit_u}" lower="${limit_l}" effort="${limit_e}" velocity="${limit_v}" />
+      <xacro:if value="${mimic != ''}">
+        <mimic joint="${mimic}" multiplier="1.0" offset="0.0"/>
+      </xacro:if>
+      <dynamics damping="${damping}" friction="${friction}"/>
+    </joint>
+  </xacro:macro>
+
+</robot>

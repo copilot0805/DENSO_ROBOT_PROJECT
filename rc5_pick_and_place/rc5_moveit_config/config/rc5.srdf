@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Ngữ nghĩa cho MoveIt. Nhóm arm: chuỗi base_link tới tcp (sáu khớp). Nhóm hand: hai khớp bánh răng của kẹp (khớp trái là mimic của khớp phải). -->
+<robot name="rc5">
+    <group name="arm">
+        <chain base_link="base_link" tip_link="tcp"/>
+    </group>
+    <group name="hand">
+        <joint name="gripper_gear_right_joint"/>
+        <joint name="gripper_gear_left_joint"/>
+    </group>
+    <group_state name="home" group="arm">
+        <joint name="joint_1" value="0"/>
+        <joint name="joint_2" value="0"/>
+        <joint name="joint_3" value="0"/>
+        <joint name="joint_4" value="0"/>
+        <joint name="joint_5" value="0"/>
+        <joint name="joint_6" value="0"/>
+    </group_state>
+    <group_state name="open" group="hand">
+        <joint name="gripper_gear_right_joint" value="1.48353"/>
+        <joint name="gripper_gear_left_joint" value="1.48353"/>
+    </group_state>
+    <group_state name="close" group="hand">
+        <joint name="gripper_gear_right_joint" value="0.087266"/>
+        <joint name="gripper_gear_left_joint" value="0.087266"/>
+    </group_state>
+    <end_effector name="gripper" parent_link="tcp" group="hand" parent_group="arm"/>
+    <virtual_joint name="virtual_joint" type="fixed" parent_frame="world" child_link="base_link"/>
+    <disable_collisions link1="base_link" link2="link_1" reason="Adjacent"/>
+    <disable_collisions link1="base_link" link2="link_2" reason="Never"/>
+    <disable_collisions link1="gripper_body_link" link2="gripper_gear_left" reason="Adjacent"/>
+    <disable_collisions link1="gripper_body_link" link2="gripper_gear_right" reason="Adjacent"/>
+    <disable_collisions link1="gripper_body_link" link2="gripper_head_left" reason="Never"/>
+    <disable_collisions link1="gripper_body_link" link2="gripper_head_right" reason="Never"/>
+    <disable_collisions link1="gripper_body_link" link2="link_2" reason="Never"/>
+    <disable_collisions link1="gripper_body_link" link2="link_3" reason="Never"/>
+    <disable_collisions link1="gripper_body_link" link2="link_4" reason="Never"/>
+    <disable_collisions link1="gripper_body_link" link2="link_5" reason="Never"/>
+    <disable_collisions link1="gripper_body_link" link2="link_6" reason="Adjacent"/>
+    <disable_collisions link1="gripper_gear_left" link2="gripper_gear_right" reason="Default"/>
+    <disable_collisions link1="gripper_gear_left" link2="gripper_head_left" reason="Adjacent"/>
+    <disable_collisions link1="gripper_gear_left" link2="gripper_head_right" reason="Never"/>
+    <disable_collisions link1="gripper_gear_left" link2="link_3" reason="Never"/>
+    <disable_collisions link1="gripper_gear_left" link2="link_4" reason="Never"/>
+    <disable_collisions link1="gripper_gear_left" link2="link_5" reason="Never"/>
+    <disable_collisions link1="gripper_gear_left" link2="link_6" reason="Never"/>
+    <disable_collisions link1="gripper_gear_right" link2="gripper_head_left" reason="Never"/>
+    <disable_collisions link1="gripper_gear_right" link2="gripper_head_right" reason="Adjacent"/>
+    <disable_collisions link1="gripper_gear_right" link2="link_3" reason="Never"/>
+    <disable_collisions link1="gripper_gear_right" link2="link_4" reason="Never"/>
+    <disable_collisions link1="gripper_gear_right" link2="link_5" reason="Never"/>
+    <disable_collisions link1="gripper_gear_right" link2="link_6" reason="Never"/>
+    <disable_collisions link1="gripper_head_left" link2="link_3" reason="Never"/>
+    <disable_collisions link1="gripper_head_left" link2="link_4" reason="Never"/>
+    <disable_collisions link1="gripper_head_left" link2="link_5" reason="Never"/>
+    <disable_collisions link1="gripper_head_left" link2="link_6" reason="Never"/>
+    <disable_collisions link1="gripper_head_right" link2="link_3" reason="Never"/>
+    <disable_collisions link1="gripper_head_right" link2="link_4" reason="Never"/>
+    <disable_collisions link1="gripper_head_right" link2="link_5" reason="Never"/>
+    <disable_collisions link1="gripper_head_right" link2="link_6" reason="Never"/>
+    <disable_collisions link1="gripper_head_right" link2="gripper_head_left" reason="Never"/>
+    <disable_collisions link1="link_1" link2="link_2" reason="Adjacent"/>
+    <disable_collisions link1="link_2" link2="link_3" reason="Adjacent"/>
+    <disable_collisions link1="link_2" link2="link_4" reason="Never"/>
+    <disable_collisions link1="link_2" link2="link_5" reason="Never"/>
+    <disable_collisions link1="link_2" link2="link_6" reason="Never"/>
+    <disable_collisions link1="link_3" link2="link_4" reason="Adjacent"/>
+    <disable_collisions link1="link_3" link2="link_5" reason="Never"/>
+    <disable_collisions link1="link_3" link2="link_6" reason="Never"/>
+    <disable_collisions link1="link_4" link2="link_5" reason="Adjacent"/>
+    <disable_collisions link1="link_4" link2="link_6" reason="Never"/>
+    <disable_collisions link1="link_5" link2="link_6" reason="Adjacent"/>
+</robot>

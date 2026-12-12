@@ -1,0 +1,46 @@
+# ---- ROS 2 / colcon (thường nằm ở ros2_ws, nhưng giữ lại cho chắc) ----
+build/
+install/
+log/
+
+# ---- C++ / CMake ----
+*.o
+*.a
+*.so
+CMakeCache.txt
+CMakeFiles/
+cmake-build-*/
+
+# ---- Python ----
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+venv/
+
+# ---- Dữ liệu lớn sinh ra khi chạy (bag, ảnh, video) ----
+*.db3
+*.mcap
+*.bag
+rosbag2_*/
+*.mp4
+*.avi
+*.zip
+*.7z
+
+# ---- Bí mật và cấu hình riêng máy ----
+.env
+*.pem
+*.key
+*.secret
+config/local_*.yaml
+
+# ---- Editor / hệ điều hành ----
+.vscode/
+.idea/
+*.swp
+*~
+Thumbs.db
+desktop.ini
+*:Zone.Identifier
+.DS_Store

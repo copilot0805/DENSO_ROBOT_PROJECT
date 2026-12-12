@@ -1,0 +1,7 @@
+'!TITLE "GET_J2"
+PROGRAM GET_J2
+    DO
+        WRITE #1, CURJNT
+        DELAY 20
+    LOOP
+END

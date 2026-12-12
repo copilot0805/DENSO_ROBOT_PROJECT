@@ -1,0 +1,27 @@
+# Cấu hình kẹp ST3215. Cổng nối tiếp đặt bằng tham số launch (gripper_port), không đặt ở đây.
+# Đo ticks_open và ticks_close bằng: ros2 run rc5_gripper st3215_probe --free
+st3215_gripper:
+  ros__parameters:
+    baudrate: 1000000
+    servo_id: 1
+    speed: 2400          # tốc độ tối đa servo (đơn vị của SDK)
+    acc: 50              # gia tốc
+    # Hành trình phải nằm gọn trong 0..4095, không vắt qua mốc 0 (servo chế độ vị trí không đi vòng qua mốc).
+    # 12/12: đã chạy st3215_probe --center (nửa hành trình = 2048, lưu EEPROM), rồi --free đo được
+    # chặn mở 1245, chặn đóng 2498 (tăng ticks = đóng). Mở lùi 20 ticks vào trong chặn; đóng lùi 8 ticks
+    # để kẹp khép kín hơn (ngày 12/12 với 2478 kẹp còn hở chút). Kẹp ép vào chặn/quá tải thì giảm số này.
+    # Nếu chạy --center lại hoặc lắp lại cơ khí thì phải đo lại bằng --free.
+    # 13/12: sửa lại cơ khí kẹp, --free đo lại được chặn mở 1393, chặn đóng 2449 (vẫn tăng ticks = đóng).
+    # Mở lùi 20 ticks, đóng lùi 8 ticks như trên.
+    ticks_open: 1413     # vị trí servo khi kẹp mở hết
+    ticks_close: 2441    # vị trí servo khi kẹp đóng hết
+    max_outside_ticks: 150   # servo nằm ngoài hành trình quá số này thì từ chối lệnh (tránh quay ngược ép chặn)
+    rad_open: 1.48353    # gripper_gear_right_joint khi mở (trùng group_state open trong SRDF)
+    rad_close: 0.087266  # gripper_gear_right_joint khi đóng (trùng group_state close)
+    poll_hz: 20.0
+    tol_ticks: 8         # coi là tới đích khi cách đích không quá số ticks này
+    stall_s: 0.3         # đứng yên quá thời gian này mà chưa tới đích: coi là đã chạm vật
+    stall_is_success: true
+    squeeze_ticks: 40    # khi kẹp chạm vật: đổi đích thành (chỗ chạm + số này về phía đóng) để giảm lực ép
+                         # liên tục; -1 = giữ đích cũ (ép hết lực, dễ quá tải). Tăng nếu vật bị tuột.
+    timeout_s: 5.0

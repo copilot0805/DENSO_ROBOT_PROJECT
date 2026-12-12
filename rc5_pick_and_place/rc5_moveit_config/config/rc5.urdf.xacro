@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="rc5">
+    <xacro:arg name="initial_positions_file" default="initial_positions.yaml" />
+
+    <!-- URDF của robot (sáu khớp, kẹp, tcp, camera_link) -->
+    <xacro:include filename="$(find rc5_description)/urdf/rc5.xacro" />
+
+    <!-- Robot ảo: mock_components. Với robot thật (mốc M2) MoveIt gửi quỹ đạo tới bộ chạy quỹ đạo của nhóm, không qua ros2_control. -->
+    <xacro:include filename="rc5.ros2_control.xacro" />
+    <xacro:rc5_mock_ros2_control name="MockSystem" initial_positions_file="$(arg initial_positions_file)" />
+</robot>

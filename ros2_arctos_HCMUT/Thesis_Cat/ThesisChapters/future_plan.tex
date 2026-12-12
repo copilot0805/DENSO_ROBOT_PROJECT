@@ -1,0 +1,40 @@
+\chapter{TỔNG KẾT VÀ HƯỚNG PHÁT TRIỂN}
+\section{Tổng kết}
+
+Đề tài đã hiện thực thành công một hệ thống điều khiển cánh tay robot Denso VS-6577 từ xa thông qua kính thực tế ảo Meta Quest 3, bao phủ toàn bộ năm thành phần trong kiến trúc đề xuất ban đầu: \textbf{cánh tay robot Denso VS-6577, máy điều khiển RC5, PC Controller, camera môi trường và ứng dụng VR}. Hệ thống được xây dựng theo kiến trúc phân lớp rõ ràng - từ lớp Driver giao tiếp UART với RC5, Hardware Interface và Controller tuân thủ chuẩn Ros2-Control, MoveIt2 cho planning và thực thi trajectory, cho đến lớp ứng dụng gồm Remote Control Action Server, MoveIt Servo Service Provider, RosBridge WebSocket và ứng dụng VR Unity - đảm bảo tính mô-đun, dễ bảo trì và có khả năng mở rộng sang các mô hình cánh tay robot khác trong tương lai.
+
+\subsection{Đánh giá các thành phần đã hiện thực}
+
+\begin{itemize}
+    \item \textbf{Điều khiển cánh tay robot Denso VS-6577 qua RC5}: So với giai đoạn đầu, chương trình RC5 đã được cải tiến đáng kể. Việc áp dụng cơ chế phát hiện lỗi CRC theo độ dài payload đã loại bỏ hoàn toàn hiện tượng ngưng hệ thống khi chuỗi lệnh UART bị nhiễu - thực nghiệm ghi nhận khoảng 2 lỗi trên 1000 lệnh ở baud rate 119200\,bit/s, và hệ thống có thể tự phục hồi mà không cần can thiệp thủ công. Ring buffer phân tách luồng xử lý chuỗi và luồng thực thi giúp cánh tay chạy liên tục, ổn định trong thời gian dài.
+
+    \item \textbf{Hệ thống điều khiển Ros2 trên PC Controller}: Đề tài đã xây dựng và tích hợp thành công 10 Ros2 packages, bao gồm Hardware Interface, Motor Driver, MoveIt2 config, Gazebo simulation, MoveIt Servo service provider, Remote Control Action Server, và RosBridge server. Kiến trúc tuân thủ chuẩn Ros2-Control với phân lớp rõ ràng, tận dụng file cấu hình YAML cho phép điều chỉnh tham số mà không cần biên dịch lại. Gazebo Ignition được tích hợp nhằm thay thế hoàn toàn Hardware Interface, tăng tốc quá trình phát triển lớp ứng dụng ở phía trên, giảm đáng kể sự phụ thuộc vào phần cứng thực tế.
+
+    Chu kì điều khiển 10\,Hz, MoveIt trajectory và MoveIt-Servo đều hoạt động ổn định. Cơ chế Trend Learning trong Hardware Interface giúp bù trừ xu hướng giật lùi (oscillation) của MoveIt Servo ở cấp ứng dụng, tuy vẫn cần thêm kiểm thử dài hạn với các kịch bản tải đa dạng để đánh giá độ bền vững.
+
+    \item \textbf{Ứng dụng VR điều khiển cánh tay robot (Meta Quest~3)}: Đây là thành phần cung cấp giao diện điều khiển trực quan, được hiện thực trên nền tảng Unity với Ros-Sharp và kết nối tới Ros2 qua RosBridge WebSocket. Ứng dụng hỗ trợ đầy đủ các tính năng: kết nối/ngắt kết nối với Ros2 theo địa chỉ IP, hiển thị hai luồng camera môi trường, điều khiển từng trục bằng MoveIt Servo, điều khiển tay gắp qua GripperCommand Action, điều khiển vị trí mục tiêu bằng slider (gửi tới MoveToPose Action Server) và chế độ tương tác trực tiếp với mô hình 3D cánh tay tương lai (Robot Grab Rotate).
+
+    Về hiệu năng, RTT trung bình giữa ứng dụng VR và Ros2 ở điều kiện mạng bình thường đạt \textbf{22{,}6\,ms} (P95 = 52{,}4\,ms, P99 = 80{,}0\,ms) -- đủ đáp ứng yêu cầu phản hồi thời gian thực cho điều khiển từ xa. Ứng dụng chạy ổn định ở trung bình \textbf{72fps} trong 27{,}3\,phút kiểm thử, mức tải lên CPU và GPU đều nằm trong ngưỡng cho phép: CPU: 52{,}8\%, GPU: 75{,}1\% giúp cho ứng dụng chạy ổn định và người dùng không gặp vấn đề về hiển thị (đứng, giật frame) trong ứng dụng VR, giúp cho việc sử dụng thiết bị trong khoảng thời gian dài là khả thi.
+\end{itemize}
+
+\section{Hướng phát triển}
+
+Về cơ bản, đề đã thành công xây dựng một framework với cấu trúc rõ ràng và đầy đủ các thành phần cốt lõi, tạo tiền đề cho việc mở rộng hơn nữa khả năng của hệ thống điều khiển sau này. Từ nền tảng framework, một số hướng phát triển tiếp theo có thể đề xuất thêm, cụ thể:
+
+\subsection{Tối ưu lớp phần cứng và giao tiếp}
+
+\begin{itemize}
+\item \textbf{Hiểu rõ về cách vận hành của cánh tay robot}: Việc vẫn còn tồn đọng sự delay - cánh tay vẫn tiếp tục xoay khoảng 2-3s sau khi hoàn tất điều khiển từ Ros2 đến từ việc chưa hiểu rõ cách vận hành của cánh tay, đặc biệt là sự ảnh hưởng của tốc độ tùy chỉnh được trên máy RC5, vấn đề tăng tốc, giảm tốc ở mỗi câu lệnh và cách mà bộ RC5 xử lý. Điều này cần được cải thiện qua nhiều thử nghiệm để có thêm các số liệu, tìm ra sự tương quan giữa tốc độ xoay thực tế của robot, và cách Ros2 gửi lệnh điều khiển. 
+\end{itemize}
+
+\subsection{Cải thiện ứng dụng VR}
+
+\begin{itemize}
+    \item \textbf{Giảm tải CPU}: Đề tài phát hiện ra điểm nghẽn ở CPU, chủ yếu là do việc render hình ảnh camera liên tục trên Unity. Để cải thiện điều này, có hai hướng: tìm cách tối ưu hơn để nén dữ liệu ảnh truyền từ ROS, hoặc tìm phương pháp để render ảnh hiệu quả hơn trên ứng dụng, tránh render ở mọi frame gây tải lớn cho CPU
+
+    \item \textbf{Thêm chế độ điều khiển theo không gian Cartesian (end-effector tracking)}: Hiện tại ứng dụng VR điều khiển từng trục (joint space) qua MoveIt Servo hoặc gửi goal position riêng lẻ. Hướng tiếp theo là kiểm soát và cho phép điều khiển cánh tay robot theo tọa độ XYZ. Khi khả năng điều khiển chịu được tải cao, nâng cấp lên khả năng theo dõi chuyển động bàn tay của người dùng trong không gian VR và ánh xạ trực tiếp sang end-effector của cánh tay robot, tạo trải nghiệm điều khiển trực quan hơn.
+
+    \item \textbf{Lưu và chạy lại chuỗi hành động}: Bổ sung tính năng lưu chuỗi thao tác điều khiển VR, cho phép người dùng lưu và phát lại các chuyển động lặp đi lặp lại, hướng tới ứng dụng lập trình robot bằng thao tác trực tiếp.
+
+    \item \textbf{Mở rộng hỗ trợ đa robot}: Kiến trúc Hardware Interface hiện tại đã được thiết kế với khả năng tái sử dụng. Hướng tiếp theo có thể thử nghiệm tích hợp thêm loại cánh tay robot hoặc gripper khác vào cùng hệ thống Ros2-Control, tận dụng lại toàn bộ lớp ứng dụng và VR đã có.
+\end{itemize}

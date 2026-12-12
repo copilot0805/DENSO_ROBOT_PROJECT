@@ -1,0 +1,12 @@
+# Mặc định: văn bản dùng LF (WSL và Windows chép qua lại không đổi dòng)
+* text=auto eol=lf
+
+# File PAC giữ nguyên từng byte (encoding và xuống dòng do WINCAPS tạo), git không được đụng vào
+*.pac -text
+*.PAC -text
+
+# Mesh nhị phân
+*.STL binary
+*.stl binary
+
+*.sh text eol=lf

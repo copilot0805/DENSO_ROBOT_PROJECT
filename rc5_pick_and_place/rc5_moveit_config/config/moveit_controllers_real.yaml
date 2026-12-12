@@ -1,0 +1,36 @@
+# Cấu hình thực thi quỹ đạo cho robot THẬT (real.launch.py). Giống moveit_controllers.yaml, khác ở chỗ
+# tắt giám sát thời gian thực thi: RC5 chạy theo SPEED trong TASK32 chứ không theo thời gian của MoveIt,
+# nên quỹ đạo có thể lâu hơn dự kiến mà vẫn đúng. Bộ chạy quỹ đạo tự báo xong/lỗi.
+# Lưu ý: viết giá trị trên cùng dòng với khoá, không chèn comment giữa các dòng của một mục.
+
+moveit_controller_manager: moveit_simple_controller_manager/MoveItSimpleControllerManager
+
+moveit_simple_controller_manager:
+  controller_names:
+    - arm_controller
+    - hand_controller
+
+  arm_controller:
+    type: FollowJointTrajectory
+    action_ns: follow_joint_trajectory
+    default: true
+    joints:
+      - joint_1
+      - joint_2
+      - joint_3
+      - joint_4
+      - joint_5
+      - joint_6
+
+  hand_controller:
+    type: FollowJointTrajectory
+    action_ns: follow_joint_trajectory
+    default: true
+    joints:
+      - gripper_gear_right_joint
+
+trajectory_execution:
+  execution_duration_monitoring: false
+  allowed_execution_duration_scaling: 1.5
+  allowed_goal_duration_margin: 1.0
+  allowed_start_tolerance: 0.05

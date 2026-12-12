@@ -1,0 +1,61 @@
+# Cấu hình chuỗi gắp đặt (M7). Đơn vị: mét, độ. Khung toạ độ: base_link (gốc ở đáy đế robot,
+# trục Y là hướng robot vươn ra phía trước khi J1 = 0, trục Z hướng lên).
+# Lấy tư thế thật bằng cách dạy tay: ros2 run rc5_pick pose_capture (xem README, mục M7).
+# Sau khi sửa file này trong src/ thì build lại rc5_pick (hoặc chạy với --config <đường dẫn file>).
+
+frame: base_link
+
+# Tư thế chờ: kẹp chúc thẳng xuống, cách đế ~0,49 m về phía trước, cao ~0,59 m.
+ready_joints_deg: [0.0, 0.0, 90.0, 0.0, 90.0, 0.0]
+
+# Điểm gắp = vị trí tcp (giữa hai mút ngón) lúc kẹp ôm vật. yaw_deg: góc trục x của tcp
+# (phương hai ngón khép lại) quanh Z.
+# Dạy trên robot thật ngày 12/12 bằng pose_capture (kẹp nghiêng 0,8° và 2,1° so với thẳng đứng).
+pick:  {x: 0.0139, y: 0.6708, z: 0.0208, yaw_deg: 9.4}
+place: {x: 0.1841, y: 0.6593, z: 0.0236, yaw_deg: -5.0}
+# Điểm thử cho robot ảo trước đây: pick {x: 0.00, y: 0.55, z: 0.05}, place {x: 0.25, y: 0.45, z: 0.05}
+
+approach_dist: 0.12    # điểm trên vật cách điểm gắp dọc trục kẹp (đoạn hạ thẳng)
+lift_dist: 0.12        # nhấc thẳng lên sau khi kẹp
+
+gripper:
+  open: 1.48353        # rad, trùng group_state open trong SRDF
+  close: 0.087266      # rad, trùng group_state close
+  empty_tol: 0.05      # sau khi đóng, cách 'close' ít hơn số này -> cảnh báo không có vật
+
+planning:
+  group: arm
+  tip: tcp
+  planning_time: 5.0
+  attempts: 5
+  velocity_scaling: 0.2   # chỉ ảnh hưởng robot ảo; tốc độ robot thật do SPEED trong TASK32
+  accel_scaling: 0.2
+  joint_tolerance_deg: 0.5
+
+cartesian:
+  max_step: 0.005         # m giữa hai điểm của đường thẳng
+  min_fraction: 0.99      # phải đi thẳng được ít nhất 99% quãng đường, không thì dừng
+  max_joint_jump_deg: 8.0 # bước nhảy khớp lớn hơn giữa hai điểm liên tiếp -> dừng (cổ tay lật)
+  avoid_collisions: true
+
+safety:
+  wrist_singular_deg: 5.0  # đoạn thẳng đi qua |J5| nhỏ hơn số này -> dừng
+  wrist_warn_deg: 12.0
+  margin_deg: 5.0          # trùng margin của rc5_trajectory_executor
+  lim_lo_deg: [-170.0, -100.0, -119.0, -190.0, -120.0, -360.0]
+  lim_hi_deg: [170.0, 135.0, 169.0, 190.0, 120.0, 360.0]
+
+# Thông số bám đường của rc5_trajectory_executor: đoạn thẳng bám sát hơn (RC5 cắt góc ít hơn).
+executor:
+  node: /rc5_trajectory_executor
+  free:      {max_lead_deg: 3.5, min_step_deg: 1.0}
+  cartesian: {max_lead_deg: 1.5, min_step_deg: 0.5}
+
+# Mặt bàn đưa vào planning scene để OMPL không lập đường xuyên bàn. Bật khi đã đo z_top
+# (mặt bàn trong base_link). Đặt sai (cao quá) thì robot bị coi là đang va chạm và không lập được kế hoạch.
+table:
+  enabled: false
+  z_top: 0.0
+  center_xy: [0.0, 0.5]
+  size_xy: [1.2, 0.8]
+  thickness: 0.04

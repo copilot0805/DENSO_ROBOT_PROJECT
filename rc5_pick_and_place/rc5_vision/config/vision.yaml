@@ -1,0 +1,22 @@
+# Cấu hình camera và nhận AprilTag (M4). Sửa xong thì build lại rc5_vision (hoặc dùng --symlink-install).
+/camera/camera:
+  ros__parameters:
+    device: /dev/video0          # ls /dev/video* ; UGREEN tạo 2 thiết bị, ảnh thường ở video0
+    width: 640
+    height: 480
+    fps: 15.0
+    fourcc: MJPG                 # YUYV bị đứng hình qua usbipd
+    frame_id: camera_optical_frame   # trùng khung trong URDF (rc5_description)
+    camera_name: rc5_cam
+    calib_file: ~/.ros/camera_info/rc5_cam.yaml   # camera_calibration (COMMIT) ghi vào đây
+    jpeg_quality: 80
+
+/tag_detector:
+  ros__parameters:
+    family: 36h11
+    tag_size: 0.05               # m, cạnh ô vuông đen ngoài cùng, ĐO LẠI sau khi in
+    tag_sizes: ''                # tag khác cỡ: "0:0.05, 3:0.03"
+    max_rate_hz: 10.0
+    publish_tf: true
+    debug_image: true
+    tf_prefix: tag_
