@@ -53,6 +53,8 @@ executor:
 
 # Mặt bàn đưa vào planning scene để OMPL không lập đường xuyên bàn. Bật khi đã đo z_top
 # (mặt bàn trong base_link). Đặt sai (cao quá) thì robot bị coi là đang va chạm và không lập được kế hoạch.
+# Robot đứng trên bệ sắt dày 2,5 cm (link pedestal): nếu bàn là mặt đặt bệ thì mặt bàn ở z = -0.025;
+# đặt z_top = -0.027 (chừa 2 mm, vì bàn chạm sát bệ cũng bị tính là va chạm).
 table:
   enabled: false
   z_top: 0.0

@@ -28,6 +28,10 @@
     <virtual_joint name="virtual_joint" type="fixed" parent_frame="world" child_link="base_link"/>
     <disable_collisions link1="base_link" link2="link_1" reason="Adjacent"/>
     <disable_collisions link1="base_link" link2="link_2" reason="Never"/>
+    <!-- Bệ sắt (rc5.xacro): đế robot đứng trên bệ; link_1, link_2 luôn cao hơn bệ ít nhất 18 cm. Các khâu còn lại vẫn kiểm va chạm với bệ. -->
+    <disable_collisions link1="base_link" link2="pedestal" reason="Adjacent"/>
+    <disable_collisions link1="link_1" link2="pedestal" reason="Never"/>
+    <disable_collisions link1="link_2" link2="pedestal" reason="Never"/>
     <disable_collisions link1="gripper_body_link" link2="gripper_gear_left" reason="Adjacent"/>
     <disable_collisions link1="gripper_body_link" link2="gripper_gear_right" reason="Adjacent"/>
     <disable_collisions link1="gripper_body_link" link2="gripper_head_left" reason="Never"/>

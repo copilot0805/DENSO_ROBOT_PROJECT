@@ -61,6 +61,7 @@ rc5_pick_and_place/
 - `base_link` là khung của URDF (xuất từ CAD), có thể lệch trục so với khung cơ sở trong RC5 (ở tư thế gập hiện tại, trục kẹp chỉ về phía +y). Tư thế vật gán cứng viết trong khung này, đừng lấy số đọc từ màn hình của RC5.
 - `tcp`: điểm kẹp, trục z là hướng tiếp cận, trục x là phương hai ngón khép lại. Mặc định cách mặt bích 0,142 m (ước từ mesh); đo lại bằng thước rồi sửa `tcp_z` trong `rc5.xacro`.
 - `camera_link` và `camera_optical_frame`: vị trí hiện là giá trị tạm; sẽ thay bằng kết quả hiệu chuẩn tay–mắt (M5).
+- `pedestal`: bệ thép 30 × 60 × 2,5 cm dưới đế robot (thêm 13/12). Khung ở tâm mặt trên, mặt trên trùng đáy đế (z = 0), mặt dưới (mặt đất) ở z = −0,025; lưới trong hai file RViz hạ 2,5 cm cho trùng mặt đất. Cạnh dài 60 cm dọc trục y của `base_link` (phía trước robot): suy ra từ demo3, tia từ tâm robot ra vật cắt cạnh ngắn phía trước. Chốt robot ở giữa bệ (`pedestal_x` = `pedestal_y` = 0); nếu đo thấy lệch thì chỉnh hai tham số xacro này (công thức trong `rc5.xacro`), `pedestal:=false` để bỏ. MoveIt có tính va chạm với bệ (trừ `base_link`, `link_1`, `link_2`). Bốn góc mặt trên: `pedestal_corner_{front,back}_{left,right}`, dùng làm điểm biết trước khi hiệu chuẩn camera (cách C trong `../docs/02_KIEN_THUC_DU_AN_VA_NHIEM_VU.md`).
 - Tag trên kẹp (đề xuất id 9): `camera_optical_frame -> tag_9` do `tag_detector` phát; `tcp -> tag_9` là hằng số từ hiệu chuẩn M5, chỉ dùng trong code PBVS (không phát lên cây TF dưới cùng tên vì một khung chỉ có một cha).
 
 ## Build

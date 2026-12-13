@@ -192,4 +192,67 @@
     <child link="camera_optical_frame" />
     <origin xyz="0 0 0" rpy="-1.5707963267949 0 -1.5707963267949" />
   </joint>
+
+  <!-- ===== Bệ sắt dưới robot: 30 x 60 x 2,5 cm (đo 13/12) ===== -->
+  <!-- Mặt dưới đế robot (mesh base_link) nằm ở z = 0, nên mặt trên bệ ở z = 0, mặt dưới ở z = -0.025.
+       Hướng: cạnh DÀI (60 cm) chạy dọc trục y của base_link, tức hướng robot nhìn tới khi J1 = 0
+       (+y là phía trước). Suy ra từ demo3: vật gắp ở J1 = -32,5 độ và chỗ đặt ở J1 = -18,4 độ,
+       tia từ tâm robot ra vật cắt cạnh NGẮN phía trước. Giả sử đế robot bắt vít song song cạnh bệ.
+       Kiểm tra: cho J1 = 0, cánh tay phải chĩa song song cạnh dài.
+       pedestal_x, pedestal_y: tâm bệ lệch so với tâm đế robot (trục J1), theo base_link, mét.
+       Chốt 13/12: robot ở GIỮA bệ (0 0). Nếu sau này đo thấy lệch thì sửa theo:
+         pedestal_y = (khoảng cách từ trục J1 tới cạnh ngắn phía trước) - 0.30
+         pedestal_x = (khoảng cách từ trục J1 tới cạnh dài bên phải, phía +x) - 0.15
+       pedestal_yaw: xoay bệ quanh trục J1 (rad), chỉ dùng nếu robot bắt lệch góc so với bệ.
+       pedestal:=false để bỏ bệ. -->
+  <xacro:arg name="pedestal" default="true" />
+  <xacro:arg name="pedestal_x" default="0.0" />
+  <xacro:arg name="pedestal_y" default="0.0" />
+  <xacro:arg name="pedestal_yaw" default="0.0" />
+  <xacro:property name="ped_w" value="0.30" />   <!-- theo x (cạnh ngắn) -->
+  <xacro:property name="ped_l" value="0.60" />   <!-- theo y (cạnh dài) -->
+  <xacro:property name="ped_t" value="0.025" />  <!-- dày -->
+  <xacro:property name="ped_m" value="${7850 * ped_w * ped_l * ped_t}" />  <!-- thép, khoảng 35 kg -->
+
+  <xacro:if value="$(arg pedestal)">
+    <!-- Khung pedestal: tâm MẶT TRÊN của bệ; x, y song song cạnh bệ, z hướng lên -->
+    <link name="pedestal">
+      <visual>
+        <origin xyz="0 0 ${-ped_t / 2}" rpy="0 0 0" />
+        <geometry><box size="${ped_w} ${ped_l} ${ped_t}" /></geometry>
+        <material name="steel" />
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${-ped_t / 2}" rpy="0 0 0" />
+        <geometry><box size="${ped_w} ${ped_l} ${ped_t}" /></geometry>
+      </collision>
+      <inertial>
+        <origin xyz="0 0 ${-ped_t / 2}" rpy="0 0 0" />
+        <mass value="${ped_m}" />
+        <inertia ixx="${ped_m / 12 * (ped_l * ped_l + ped_t * ped_t)}" ixy="0" ixz="0"
+                 iyy="${ped_m / 12 * (ped_w * ped_w + ped_t * ped_t)}" iyz="0"
+                 izz="${ped_m / 12 * (ped_w * ped_w + ped_l * ped_l)}" />
+      </inertial>
+    </link>
+    <joint name="pedestal_joint" type="fixed">
+      <parent link="base_link" />
+      <child link="pedestal" />
+      <origin xyz="$(arg pedestal_x) $(arg pedestal_y) 0" rpy="0 0 $(arg pedestal_yaw)" />
+    </joint>
+
+    <!-- Bốn góc MẶT TRÊN bệ: điểm biết trước tọa độ trong base_link, dùng để dán AprilTag
+         hoặc chạm đầu kẹp khi hiệu chuẩn camera với robot (M5). Trước = +y, trái = -x. -->
+    <xacro:macro name="pedestal_corner" params="name x y">
+      <link name="pedestal_corner_${name}" />
+      <joint name="pedestal_corner_${name}_joint" type="fixed">
+        <parent link="pedestal" />
+        <child link="pedestal_corner_${name}" />
+        <origin xyz="${x} ${y} 0" rpy="0 0 0" />
+      </joint>
+    </xacro:macro>
+    <xacro:pedestal_corner name="front_left"  x="${-ped_w / 2}" y="${ped_l / 2}" />
+    <xacro:pedestal_corner name="front_right" x="${ped_w / 2}"  y="${ped_l / 2}" />
+    <xacro:pedestal_corner name="back_left"   x="${-ped_w / 2}" y="${-ped_l / 2}" />
+    <xacro:pedestal_corner name="back_right"  x="${ped_w / 2}"  y="${-ped_l / 2}" />
+  </xacro:if>
 </robot>

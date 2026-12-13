@@ -143,6 +143,8 @@ base_link                       đế robot, gốc ở đáy đế, Z hướng l
  ├── link_1 ── link_2 ── ... ── link_6 ── tcp       tcp: điểm giữa hai đầu ngón kẹp
  │                                                  trục z của tcp = hướng kẹp tiến vào vật
  │                                                  trục x của tcp = phương hai ngón khép lại
+ ├── pedestal                   bệ thép 30 x 60 x 2,5 cm dưới robot, khung ở tâm mặt trên
+ │    └── pedestal_corner_front_left, _front_right, _back_left, _back_right   bốn góc mặt trên
  └── camera_optical_frame       (SẼ CÓ sau M5: phép biến đổi tĩnh, đọc từ file hiệu chuẩn)
       ├── tag_0, tag_1, ...     tag trên vật, do tag_detector phát, cập nhật mỗi ảnh
       └── tag_9                 tag gắn cố định trên kẹp (ví dụ id 9), cũng do tag_detector phát
@@ -365,7 +367,15 @@ Thứ tự làm: **phần còn lại của M4, rồi nhiệm vụ 3, rồi nhi�
 - Cách đơn giản hơn khi biết vị trí điểm: nếu biết vị trí tâm tag trong khung robot (p_base_i) và trong khung camera (p_cam_i) ở nhiều chỗ, tìm R, t sao cho tổng ‖R·p_cam_i + t − p_base_i‖² nhỏ nhất. Đây là bài toán khớp hai đám điểm, giải đúng bằng SVD (thuật toán Kabsch/Umeyama). Chỉ dùng vị trí, không dùng hướng tag (phần đo kém chính xác nhất của PnP). Cần ít nhất 3 điểm không thẳng hàng; nên lấy 15 đến 30 điểm trải khắp vùng làm việc, ở vài độ cao khác nhau.
 - Đánh giá: sai số dư (RMS, mm) của các điểm dùng để hiệu chuẩn; sai số ở các điểm **không** dùng để hiệu chuẩn (kiểm tra chéo); so sánh các phương pháp.
 
-**Thực hành, đề xuất hai cách: làm cách A trước để có kết quả nhanh; cách B bắt buộc vì M9 cần thêm T_tcp_tag (tư thế tag trên kẹp so với đầu kẹp), và cách B tính ra cả hai ẩn X và Y**
+**Thực hành, đề xuất ba cách: cách C (tag trên bệ robot) cho giá trị ban đầu trong vài phút và dùng để kiểm tra hằng ngày; cách A chính xác hơn; cách B bắt buộc vì M9 cần thêm T_tcp_tag (tư thế tag trên kẹp so với đầu kẹp), và cách B tính ra cả hai ẩn X và Y**
+
+*Cách C: tag dán trên bệ sắt (nhanh, không cần chạy robot)*
+
+Robot đứng trên một bệ thép 30 × 60 × 2,5 cm, đã có trong URDF (link `pedestal`, mặt trên trùng đáy đế robot ở z = 0, cạnh dài dọc trục y của `base_link` tức phía trước robot). Bốn góc mặt trên có khung riêng: `pedestal_corner_front_left`, `_front_right`, `_back_left`, `_back_right` (trước = +y, trái = −x).
+1. URDF đang chốt robot ở giữa bệ. Nếu cách C cho kết quả lệch nhiều so với cách A, đo lại bằng thước khoảng cách từ trục J1 (tâm đế) tới cạnh ngắn phía trước và tới cạnh dài bên phải (phía +x), điền vào tham số xacro `pedestal_y`, `pedestal_x` (công thức ghi trong `rc5.xacro`). Kiểm tra hướng: cho J1 = 0, cánh tay phải chĩa song song cạnh dài.
+2. Dán 2 đến 3 tag (khác id với tag vật và tag kẹp) phẳng trên phần bệ phía trước đế robot, cạnh tag song song cạnh bệ, đo khoảng cách từ tâm tag tới hai cạnh gần nhất. Từ đó có tọa độ **4 góc của mỗi tag** trong `base_link` (góc bệ + độ lệch đo được, z = 0).
+3. Camera cho tọa độ 4 góc mỗi tag trong `camera_optical_frame` (từ tư thế tag và cạnh tag). Ghép các cặp điểm, giải R, t bằng SVD như cách A (điểm nằm chung một mặt phẳng vẫn giải được, miễn không thẳng hàng).
+4. Độ chính xác phụ thuộc thước đo vị trí robot trên bệ và độ song song giữa đế và bệ (lệch 1° là sai khoảng 5 mm ở 30 cm), nên chỉ dùng làm **giá trị ban đầu** và **kiểm tra**: sau khi có kết quả M5, để nguyên một tag trên bệ; mỗi buổi chạy `ros2 run tf2_ros tf2_echo pedestal_corner_front_left tag_<id>`, số đo lệch so với hôm hiệu chuẩn quá 5 mm là camera đã bị xê dịch, phải hiệu chuẩn lại.
 
 *Cách A: chạm điểm (dễ, dùng công cụ có sẵn)*
 1. Dán tag phẳng trên bàn ở một chỗ trong tầm nhìn camera.

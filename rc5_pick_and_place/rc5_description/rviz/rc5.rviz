@@ -17,6 +17,11 @@ Visualization Manager:
       Name: Grid
       Enabled: true
       Reference Frame: <Fixed Frame>
+      # Lưới = mặt đất: thấp hơn đáy đế robot (base_link) đúng bề dày bệ sắt 2,5 cm
+      Offset:
+        X: 0
+        Y: 0
+        Z: -0.025
       Plane Cell Count: 10
       Cell Size: 0.2
       Value: true

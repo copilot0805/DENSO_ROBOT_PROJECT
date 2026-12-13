@@ -19,5 +19,8 @@
   <material name="gray">
     <color rgba="0.78431 0.98039 0.98039 1" />
   </material>
+  <material name="steel">
+    <color rgba="0.42 0.43 0.46 1" />
+  </material>
 
 </robot>
