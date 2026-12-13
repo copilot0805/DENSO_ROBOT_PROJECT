@@ -5,7 +5,7 @@ Làm theo thứ tự từ trên xuống. Mỗi mục có lệnh kiểm tra để
 
 Tài liệu đi kèm:
 - [`02_KIEN_THUC_DU_AN_VA_NHIEM_VU.md`](02_KIEN_THUC_DU_AN_VA_NHIEM_VU.md): khái niệm cần nắm, phạm vi dự án, các mốc, nhiệm vụ được giao.
-- [`../rc5_pick_and_place/README.md`](../rc5_pick_and_place/README.md): chi tiết kỹ thuật từng mốc (M0 đến M8), các vấn đề đã biết.
+- [`../rc5_pick_and_place/README.md`](../rc5_pick_and_place/README.md): chi tiết kỹ thuật từng mốc (M0 đến M10), các vấn đề đã biết.
 
 Quy ước trong file này:
 - Khối lệnh ghi **PowerShell (Admin)** là chạy trên Windows: bấm Start, gõ `powershell`, chuột phải, chọn *Run as administrator*.
@@ -203,7 +203,7 @@ Laptop (Windows 11 + WSL2 Ubuntu 24.04)
  |-- USB --- Waveshare Bus Servo Driver HAT (A) (chip CH343) --- dây 3 chân --- servo ST3215 (kẹp)
  |                     +-- nguồn 12 V cắm vào jack DC của HAT (thiếu nguồn: servo không trả lời)
  |
- +-- USB --- camera UGREEN 2D, gắn CỐ ĐỊNH nhìn xuống vùng làm việc (eye-to-hand)
+ +-- USB --- camera UGREEN 2D, gắn CỐ ĐỊNH nhìn xiên vào vùng làm việc (eye-to-hand)
 ```
 
 | Thiết bị | VID:PID | Tên trong `usbipd list` | BUSID trên máy Kiên | Tên trong WSL |
@@ -301,9 +301,9 @@ Rồi trong PowerShell chạy `wsl --shutdown`, mở lại Ubuntu. Không làm b
 
 ### 5.5 Camera (cấu trúc eye-to-hand)
 
-- Camera gắn **cố định** trên giá (không gắn trên robot), nhìn xuống vùng đặt vật, cách mặt bàn khoảng 0,6 đến 1 m, thấy được cả vùng gắp và vùng đặt.
+- Camera gắn **cố định** trên giá (không gắn trên robot), nhìn xiên khoảng 30 đến 45° so với phương thẳng đứng từ phía trước vùng gắp, cách vùng gắp khoảng 0,6 đến 1 m, thấy được cả vùng gắp, vùng đặt và tag trên kẹp khi kẹp tới sát vật (cần cho servo thị giác M9; nhìn thẳng từ trên xuống thì kẹp che tag vật).
 - Giá phải chắc. Sau khi hiệu chuẩn camera với robot (M5), camera bị xê dịch hay bị đụng là phải hiệu chuẩn lại. Đánh dấu vị trí chân giá trên bàn.
-- Định dạng dùng: MJPG 640x480. YUYV bị đứng hình khi đi qua usbipd. Tốc độ đo được qua usbipd khoảng 4 ảnh/s; đủ cho kiểu "nhìn rồi gắp".
+- Định dạng dùng: MJPG 640x480. YUYV bị đứng hình khi đi qua usbipd. Tốc độ đo được qua usbipd khoảng 4 ảnh/s; đủ cho đo vật (M6) và vòng PBVS chậm (M9, hệ số khuếch đại nhỏ). Tăng được ảnh/s thì PBVS hội tụ nhanh hơn.
 - Kiểm tra:
 
   ```bash

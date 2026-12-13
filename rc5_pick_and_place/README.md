@@ -1,6 +1,6 @@
 # rc5_pick_and_place
 
-Đồ án HK261-DAGD1-391: điều khiển cánh tay DENSO VS-6577 (bộ điều khiển RC5) qua ROS 2 Jazzy, có MoveIt 2, camera, gắp tự động theo kiểu nhìn rồi gắp.
+Đồ án HK261-DAGD1-391: điều khiển cánh tay DENSO VS-6577 (bộ điều khiển RC5) qua ROS 2 Jazzy, có MoveIt 2, camera eye-to-hand, gắp tự động: đi tự do tới gần vật rồi tiếp cận bằng servo thị giác dựa trên vị trí (PBVS) vòng kín.
 
 Repo làm lại từ đầu. Mã nối với RC5 (PAC và `rc5_driver`) lấy lại từ repo cũ `rc5_teleop_system` của nhóm, đã chạy trên robot thật; URDF và cấu hình MoveIt lấy từ repo luận văn `ros2_arctos_HCMUT` (Apache-2.0) rồi sửa cho Jazzy và cho đồ án này. Ghi nguồn này trong báo cáo.
 
@@ -13,12 +13,13 @@ Hướng dẫn cài đặt máy, cấu hình phần cứng (usbipd attach/detach
 | ROS 2 | Jazzy, chạy trong WSL2 (Ubuntu 24.04) |
 | Nối với RC5 | RS-232 (UART) 115200 8N1, chuỗi `j1,...,j6#LEN` (độ nhân 100) |
 | Quỹ đạo MoveIt xuống RC5 | Bộ chạy quỹ đạo `FollowJointTrajectory` của nhóm, gửi có kiểm soát như `rc5_driver` (cách b); `ros2_control` là dự phòng (cách a) |
-| Đường đi | Đoạn tự do: lập kế hoạch khớp, chạy tới gần vật. Khoảng 10 đến 20 cm cuối (hạ xuống, nhấc lên): `computeCartesianPath` |
+| Đường đi | Đoạn tự do: lập kế hoạch khớp, chạy tới điểm chờ trên vật. Khoảng 10 đến 20 cm cuối: tiếp cận vật bằng PBVS vòng kín (M9); nhấc lên, hạ xuống chỗ đặt: `computeCartesianPath`. Cartesian cũng là đường dự phòng cho đoạn tiếp cận khi chưa có hoặc mất PBVS |
 | Giữ hướng kẹp | Chỉ khi chuẩn bị gắp và nhấc vật |
-| Servo thị giác | Nhìn rồi gắp (kiểu PBVS). Camera 2D giả camera 3D bằng AprilTag (biết cạnh tag thì tính được tư thế 3D) |
-| Nhận dạng | Bước đầu: tư thế vật gán cứng trong `base_link` |
+| Servo thị giác | **PBVS vòng kín, kiểu nhìn và đi động** (dynamic look-and-move): mỗi ảnh (khoảng 4/s) đo tư thế tag trên kẹp và tag trên vật, sai số là tư thế đầu kẹp so với tư thế gắp, bước sửa = λ lần sai số (có giới hạn), gửi qua topic jog của `rc5_control`, lặp tới khi lệch dưới 2 mm và 1°. Camera thấy cả kẹp và vật (endpoint closed-loop) nên sai số hiệu chuẩn tay–mắt không làm lệch điểm gắp. (Trước 13/12 ghi "nhìn rồi gắp": đó là vòng hở, chưa đủ yêu cầu đề) |
+| Cảm biến | Camera 2D giả camera 3D bằng AprilTag (biết cạnh tag thì tính được tư thế 3D). Camera 3D và đám mây điểm: M10 nếu mượn được camera |
+| Nhận dạng | Bước đầu: tư thế vật gán cứng trong `base_link` (M7); sau đó từ camera (M6) |
 | Ghi và phát lại | Lưu điểm khớp và trạng thái kẹp ra YAML |
-| Camera | Cố định ngoài robot (eye-to-hand), gốc tọa độ tại mắt camera (`camera_optical_frame`, trục z hướng ra cảnh vật). Hiện dùng camera USB 2D, về sau thay camera 3D, cùng cấu trúc. (Trước 13/12 camera gắn tạm trên đầu robot; khung camera trong URDF vẫn treo dưới `link_6`, sẽ sửa ở M5) |
+| Camera | Cố định ngoài robot (eye-to-hand), nhìn xiên 30 đến 45° vào vùng gắp, gốc tọa độ tại mắt camera (`camera_optical_frame`, trục z hướng ra cảnh vật). Một tag gắn cố định trên kẹp cho hiệu chuẩn (M5) và PBVS (M9). (Trước 13/12 camera gắn tạm trên đầu robot; khung camera trong URDF vẫn treo dưới `link_6`, sẽ sửa ở M5) |
 
 ## Cấu trúc
 
@@ -32,7 +33,7 @@ rc5_pick_and_place/
 ├── rc5_gripper/         Python: driver kẹp Waveshare ST3215, phục vụ /hand_controller (M2b)
 ├── rc5_pick/            Python: chuỗi gắp đặt tự động qua MoveIt, vật gán cứng (M7)
 ├── rc5_teach/           Python: dạy tay và phát lại chương trình YAML (M3)
-├── rc5_vision/          Python: camera USB (OpenCV), hiệu chuẩn nội, nhận AprilTag (M4)
+├── rc5_vision/          Python: camera USB (OpenCV), hiệu chuẩn nội, nhận AprilTag (M4); sẽ thêm M5, M6, M9
 └── scripts/             check_env.sh
 ```
 
@@ -47,9 +48,11 @@ rc5_pick_and_place/
 | M3 | Ghi và phát lại YAML (`rc5_teach`) | Xong trên robot thật: lệnh `teach`/`replay` và bảng dạy (13/12 dạy và phát lại `demo3` 19 bước, có kẹp) |
 | M7 | Chuỗi gắp tự động với vật ở tư thế gán cứng, đoạn Cartesian giữ hướng kẹp (`rc5_pick`) | Xong, chạy trên robot thật với tư thế dạy bằng `pose_capture` (12/12) |
 | M4 | Camera 2D, hiệu chuẩn nội camera, nhận AprilTag (`rc5_vision`) | Code xong, test bằng ảnh tổng hợp (OpenCV 4.6 và 5.0) đạt. Chưa chạy với camera thật |
-| M5 | Hiệu chuẩn camera với robot, eye-to-hand (tìm `base_link -> camera_optical_frame`) | Chưa làm. Giao cho Nguyên, xem `../docs/02_KIEN_THUC_DU_AN_VA_NHIEM_VU.md` |
+| M5 | Hiệu chuẩn camera với robot, eye-to-hand (tìm `base_link -> camera_optical_frame` và tag kẹp so với `tcp`) | Chưa làm. Giao cho Nguyên, xem `../docs/02_KIEN_THUC_DU_AN_VA_NHIEM_VU.md` |
 | M6 | Node tính tư thế vật trong `base_link` từ camera | Chưa làm. Giao cho Nguyên |
-| M8 | Nhìn rồi gắp: thay tư thế gán cứng của M7 bằng tư thế từ camera, chọn đi tự do / Cartesian theo vật | Chưa làm. Phần thị giác giao cho Nguyên, Kiên tích hợp |
+| M8 | Nhìn rồi đi (vòng hở): tư thế vật từ camera thay tư thế gán cứng của M7, tính tư thế gắp theo hình dạng vật, đi tự do tới điểm chờ | Chưa làm. Phần thị giác giao cho Nguyên, Kiên tích hợp |
+| M9 | Servo thị giác PBVS vòng kín (eye-to-hand, tag trên kẹp) cho đoạn tiếp cận vật, node `pbvs_servo` | Chưa làm. Thuật toán: Nguyên; nối với robot qua topic jog: Kiên |
+| M10 | Đám mây điểm từ camera 3D: tách mặt bàn, tìm vật không cần tag | Chờ có camera 3D |
 
 ## Quy ước khung toạ độ và khớp
 
@@ -58,6 +61,7 @@ rc5_pick_and_place/
 - `base_link` là khung của URDF (xuất từ CAD), có thể lệch trục so với khung cơ sở trong RC5 (ở tư thế gập hiện tại, trục kẹp chỉ về phía +y). Tư thế vật gán cứng viết trong khung này, đừng lấy số đọc từ màn hình của RC5.
 - `tcp`: điểm kẹp, trục z là hướng tiếp cận, trục x là phương hai ngón khép lại. Mặc định cách mặt bích 0,142 m (ước từ mesh); đo lại bằng thước rồi sửa `tcp_z` trong `rc5.xacro`.
 - `camera_link` và `camera_optical_frame`: vị trí hiện là giá trị tạm; sẽ thay bằng kết quả hiệu chuẩn tay–mắt (M5).
+- Tag trên kẹp (đề xuất id 9): `camera_optical_frame -> tag_9` do `tag_detector` phát; `tcp -> tag_9` là hằng số từ hiệu chuẩn M5, chỉ dùng trong code PBVS (không phát lên cây TF dưới cùng tên vì một khung chỉ có một cha).
 
 ## Build
 
@@ -213,18 +217,41 @@ Chạy:
 3. Camera + tag: `ros2 launch rc5_vision vision.launch.py tag_size:=<cạnh đo được, m>`. Đặt tag cách camera một khoảng đo bằng thước (ví dụ 300 mm) rồi `ros2 topic echo /rc5_vision/tags`: `position.z` phải gần 0,30.
 4. Trong RViz (đang chạy `real.launch.py` hoặc `mirror.launch.py`): tick lớp `Camera (M4)` để xem ảnh có khung tag; thêm display TF để thấy khung `tag_0`. Vị trí tag so với robot còn lệch vì `camera_link` trong URDF là giá trị tạm, sẽ sửa ở M5 (hiệu chuẩn tay–mắt).
 
-## Thiết kế bước gắp (M7, M8)
+## Thiết kế bước gắp (M7, M8, M9)
 
 Khung `tcp`: trục z là hướng tiếp cận, trục x là phương hai ngón khép lại. Mọi tư thế dưới đây nằm trong `base_link`. Cho mỗi vật ở tư thế `P_obj`:
 
 1. Mở kẹp.
-2. Đi tự do (OMPL, không ràng buộc đường đi) tới tư thế **pre-grasp**: cách vật `d_pre` (mặc định 0,15 m) dọc trục tiếp cận, hướng kẹp đã đúng vì hướng nằm trong tư thế đích. Đoạn này chạy đường nào cũng được.
-3. Hạ từ pre-grasp xuống **grasp** bằng `computeCartesianPath`: đường thẳng dọc trục tiếp cận, hướng không đổi, bước 5 mm. Chỉ chạy khi MoveIt giải được gần như trọn đường (`fraction` từ 0,99); không thì báo lỗi và không chạy.
+2. Đi tự do (OMPL, không ràng buộc đường đi) tới tư thế **pre-grasp** (điểm chờ): cách vật `d_pre` (mặc định 0,15 m) dọc trục tiếp cận, hướng kẹp đã đúng vì hướng nằm trong tư thế đích. Đoạn này chạy đường nào cũng được.
+3. Tiếp cận từ pre-grasp xuống **grasp**:
+   - M7, M8: bằng `computeCartesianPath`, đường thẳng dọc trục tiếp cận, hướng không đổi, bước 5 mm. Chỉ chạy khi MoveIt giải được gần như trọn đường (`fraction` từ 0,99); không thì báo lỗi và không chạy.
+   - M9: bằng PBVS vòng kín (mục dưới). Đích trượt dần từ pre-grasp xuống grasp, mỗi ảnh robot đi một bước sửa nhỏ. Cách Cartesian ở trên giữ làm dự phòng.
 4. Đóng kẹp, dừng khi chạm vật.
 5. Nhấc thẳng lên `d_lift` (10 đến 20 cm) bằng Cartesian, hướng không đổi.
 6. Đi tự do tới điểm đặt, hạ Cartesian, mở kẹp, nhấc Cartesian, về home.
 
-Hướng kẹp chỉ được giữ ở bước 3 và 5 (cộng với hướng đích ở bước 2), đúng như quyết định ở đầu file. Phần tư thế vật `P_obj` là đầu vào duy nhất: M7 gán cứng, M8 lấy từ camera, nên phần còn lại không đổi.
+Hướng kẹp chỉ được giữ ở bước 3 và 5 (cộng với hướng đích ở bước 2), đúng như quyết định ở đầu file. Phần tư thế vật `P_obj` là đầu vào của bước 2: M7 gán cứng, M8 lấy từ camera. Ở M9, bước 3 không dùng `P_obj` trong `base_link` nữa mà dùng độ lệch kẹp–vật đo thẳng trong ảnh.
+
+## Thiết kế PBVS (M9)
+
+Ký hiệu: c là `camera_optical_frame`, G là tag trên kẹp, O là tag trên vật, T_A_B là tư thế khung B nhìn từ khung A.
+
+```
+mỗi ảnh mới (~4/s, bỏ ảnh cũ hơn 0,3 s):
+  T_c_tcp  = T_c_G · (T_tcp_G)⁻¹          T_tcp_G: hằng số, từ hiệu chuẩn M5
+  T_c_tcp* = T_c_O · T_O_tcp*             T_O_tcp*: tư thế gắp so với vật (M8), nâng lên d dọc trục z kẹp
+  T_e      = (T_c_tcp)⁻¹ · T_c_tcp*  ->  (t_e, θu_e)
+  bước     = λ·(t_e, θu_e), λ ≈ 0,3..0,5, |Δt| ≤ 5 mm, |Δθ| ≤ 2°
+  T_base_cmd = T_base_tcp(lúc chụp ảnh) · bước
+  /compute_ik (seed = góc hiện tại) -> /rc5_trajectory_executor/jog (JointState, rad, gửi lại mỗi ≤ 0,2 s)
+  d giảm dần về 0 khi đã bám sát; xong khi |t_e| < 2 mm và góc < 1° trong 3 ảnh liền ở d = 0
+dừng ngay (gửi jog rỗng) khi: mất tag kẹp > 0,5 s, quá 20 s, ra khỏi hộp an toàn, IK lỗi, jog_state báo lỗi
+```
+
+- T_base_cam (kết quả M5) không có mặt trong vòng lặp: camera thấy cả kẹp và vật nên sai số hiệu chuẩn tay–mắt bị khử. M5 vẫn cần cho bước 2 (đi tới điểm chờ) và cho T_tcp_G.
+- Tag vật bị kẹp che khi tới sát: giữ tư thế vật đo trước đó (vật đứng yên), tiếp tục servo bằng tag kẹp.
+- Không cần sửa `rc5_control`: lệnh jog đã chạy trên robot thật (bảng dạy). Bộ chạy đọc đích mới, đi tối đa 2° trước vị trí thật, tự dừng nếu 0,3 s không có lệnh.
+- Chi tiết, cách thử trên robot ảo, tiêu chí xong: `../docs/02_KIEN_THUC_DU_AN_VA_NHIEM_VU.md` mục 5.4.
 
 Khi chạy đoạn Cartesian trên robot thật: `rc5_trajectory_executor` bám sát đường đi nhưng RC5 chạy `DRIVEA @P` nên cắt góc nhẹ. Nên giảm `max_lead_deg` (khoảng 1,5°) và `min_step_deg` (khoảng 0,5°) trước đoạn này (`ros2 param set /rc5_trajectory_executor max_lead_deg 1.5`; node đọc lại mỗi quỹ đạo). Tốc độ hạ xuống vật vẫn là `SPEED` của TASK32; muốn chậm hơn ở đoạn gần vật cần thêm lệnh tốc độ vào giao thức (việc của M7).
 
