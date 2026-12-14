@@ -1,0 +1,23 @@
+image_width: 640
+image_height: 480
+camera_name: rc5_cam
+camera_matrix:
+  rows: 3
+  cols: 3
+  data: [699.3499096443792, 0.0, 319.5326811817756, 0.0, 703.5636845413101, 234.56898006833225,
+    0.0, 0.0, 1.0]
+distortion_model: plumb_bob
+distortion_coefficients:
+  rows: 1
+  cols: 5
+  data: [0.06903657423307856, -0.13836973313861645, -0.004039013171415932, -0.005316580462641529,
+    0.0]
+rectification_matrix:
+  rows: 3
+  cols: 3
+  data: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+projection_matrix:
+  rows: 3
+  cols: 4
+  data: [705.7936401367188, 0.0, 316.40226450508453, 0.0, 0.0, 711.0938110351562,
+    232.5792313507045, 0.0, 0.0, 0.0, 1.0, 0.0]
