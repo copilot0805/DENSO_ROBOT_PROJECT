@@ -67,7 +67,7 @@ Thực tế GĐ1 cũng cho thấy nhược điểm của camera gắn trên robo
 |---|---|---|---|
 | Đo bằng thước / bản vẽ | Kích thước giá | Nhanh | Sai số hướng lớn (1° ≈ 14 mm ở 0,8 m), không kiểm chứng được |
 | **A. Khớp điểm (Kabsch/SVD)**, chọn làm trước | Vị trí tâm tag trong khung camera và trong khung robot (chạm đầu kẹp), 8–15 điểm | Nghiệm đóng, chính xác tối ưu theo bình phương tối thiểu; chỉ dùng vị trí tag (phần PnP đo tốt nhất); không cần gắn gì lên robot | Phải jog robot chạm từng điểm, chậm; phụ thuộc độ chính xác `tcp` |
-| **B. AX = XB / AX = ZB** (Tsai–Lenz, Park–Martin, `cv2.calibrateRobotWorldHandEye`), làm ở GĐ2 | Tag gắn trên kẹp, 15–25 tư thế robot, quay quanh ≥ 2 trục | Tự động, ra cả T_tcp_tag mà M9 cần | Dùng cả hướng tag (kém chính xác hơn vị trí); cần tag cỡ nhỏ (vướng lỗi `tag_size`, 03 §1.7a) |
+| **B. AX = XB / AX = ZB** (Tsai–Lenz, Park–Martin, `cv2.calibrateRobotWorldHandEye`), làm ở GĐ2 | Tag gắn trên kẹp, 15–25 tư thế robot, quay quanh ≥ 2 trục | Tự động, ra cả T_tcp_tag mà M9 cần | Dùng cả hướng tag (kém chính xác hơn vị trí); cần tag cỡ nhỏ, phải khai báo cạnh riêng qua `tag_sizes` (03 §1.7a) |
 | Gói `easy_handeye2` | Như B | Có giao diện sẵn | Thêm phụ thuộc, khó tuỳ biến cho RC5 |
 
 Chọn A trước vì đơn giản, kết quả kiểm chứng trực tiếp, đủ cho M6, M8. B bắt buộc ở GĐ2 vì M9 cần thêm Y = T_tcp_tag; khi đó so sánh X của A và B (yêu cầu Y6).
@@ -250,7 +250,7 @@ Kế hoạch: hỏi GVHD mượn camera 3D. Không có thiết bị thì giữ �
 | Tuần | Nội dung | Nhân sự | Kết quả mong đợi / tiêu chí |
 |---|---|---|---|
 | Trước 21/12 (GĐ1, nếu kịp) | M5 cách A; khung code `kabsch.py` + test | N; K hỗ trợ robot thật | `camera_extrinsics.yaml`, lệch ≤ 10 mm ở 5 điểm mới |
-| 1–2 | Hoàn tất M5 cách A (nếu GĐ1 chưa xong); sửa `tag_detector` cho cạnh tag riêng theo id; gắn tag lên kẹp; **M5 cách B** | N; K duyệt sửa node và URDF | Có X và Y = T_tcp_tag, sai số dư < 5 mm; bảng so sánh X giữa A và B |
+| 1–2 | Hoàn tất M5 cách A (nếu GĐ1 chưa xong); gắn tag lên kẹp, khai báo cạnh qua `tag_sizes`; **M5 cách B** | N; K duyệt sửa URDF | Có X và Y = T_tcp_tag, sai số dư < 5 mm; bảng so sánh X giữa A và B |
 | 2–3 | **M6** `object_locator` + service; nối `pick_place --from-camera` | N; K tích hợp `rc5_pick` | Dao động < 2 mm, < 1°; `--dry-run` chạy với tư thế từ camera |
 | 3–5 | **M8** `objects.yaml`, tư thế gắp, planning scene, thử 10 lần | N; K trên robot thật | Gắp ≥ 8/10; bảng độ lệch kẹp–vật |
 | 1–4 (song song) | `pbvs_core.py` + `pytest` | N | Test hội tụ, dừng an toàn đạt |

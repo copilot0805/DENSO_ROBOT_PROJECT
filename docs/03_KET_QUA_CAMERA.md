@@ -112,13 +112,13 @@ Phần khoảng cách 0,6–1 m chưa đo được bằng thước khi camera c�
 
 ### 1.7 Vấn đề phát hiện
 
-**a. Một `tag_size` chung cho mọi id.** `tag_detector` dùng một tham số `tag_size` cho tất cả tag. Khi có tag in cỡ khác, khoảng cách của tag đó bị sai theo tỉ lệ cạnh giả định / cạnh thật. Ví dụ đo được: tag id 9 (in nhỏ, dự định dán lên kẹp) báo 728 mm trong khi các tag 50 mm cạnh nó báo 451–488 mm. Tỉ lệ 728/490 ≈ 1,49, suy ra cạnh thật tag id 9 khoảng 34 mm.
+**a. Tag khác cỡ phải khai báo cạnh riêng.** Lúc thử, `tag_detector` chỉ được đặt `tag_size:=0.05`, nên mọi tag đều bị coi là cạnh 50 mm. Tag in cỡ khác thì khoảng cách bị sai theo tỉ lệ cạnh giả định / cạnh thật. Ví dụ đo được: tag id 9 (in nhỏ, dự định dán lên kẹp) báo 728 mm trong khi các tag 50 mm cạnh nó báo 451–488 mm. Tỉ lệ 728/490 ≈ 1,49, suy ra cạnh thật tag id 9 khoảng 34 mm.
 
 ![Tag id 9 cỡ nhỏ bị báo sai khoảng cách](img/m4/m4_05_nhieu_tag_id9_sai.jpg)
 
 Nguyên nhân: nếu phóng to vật lên k lần đồng thời đẩy ra xa k lần, ảnh chiếu không đổi (u = fx·X/Z + cx giữ nguyên khi X, Y, Z cùng nhân k). PnP chỉ biết kích thước tag qua `tag_size`, nên khai lớn hơn thật thì tag bị đặt xa hơn thật cùng tỉ lệ. Hướng quay của tag không bị ảnh hưởng.
 
-Ảnh hưởng: M5 cách A, M6, M8 chỉ dùng tag 50 mm nên chưa bị. M5 cách B và M9 dùng tag nhỏ trên kẹp thì bắt buộc phải sửa. Đề xuất (cần thống nhất với Kiên vì sửa node có sẵn): thêm tham số kích thước riêng theo id, ví dụ `tag_sizes: {9: 0.034}`, id không khai báo thì dùng `tag_size`.
+Cách xử lý: node đã có sẵn tham số `tag_sizes` (cạnh riêng theo id, dạng `"9:0.034"`; id không khai báo dùng `tag_size`), chỉ cần đặt giá trị trong `rc5_vision/config/vision.yaml` sau khi đo lại cạnh tag bằng thước. `vision.launch.py` chưa có tham số dòng lệnh cho `tag_sizes`, nên đặt trong file YAML. M5 cách A, M6, M8 chỉ dùng tag 50 mm nên không bị ảnh hưởng; M5 cách B và M9 (tag nhỏ trên kẹp) phải đặt `tag_sizes`.
 
 **b. Camera thật khác docs.** VID:PID `eba4:6579`, tên "UGREEN Camera 4K". docs/01 nên ghi thêm.
 
