@@ -1,0 +1,10 @@
+# Kết quả M5: tư thế camera trong khung robot (T_base_cam). Sinh bởi m5_solve.py
+parent_frame: base_link
+child_frame: camera_fixed_optical_frame   # khung camera cố định (URDF giữ camera_optical_frame cũ dưới link_6)
+translation: {x: -0.29509, y: 0.60395, z: 0.62504}   # mét
+rotation: {x: -0.705432, y: 0.694130, z: -0.058845, w: 0.130712}   # quaternion
+method: kabsch_touch
+n_samples: 7
+rms_mm: 8.19
+check_rms_mm: 8.67
+date: 2026-12-15

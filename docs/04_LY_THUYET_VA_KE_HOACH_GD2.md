@@ -1,6 +1,6 @@
 # Lý thuyết, phương án và kế hoạch cho phần camera chưa hoàn thành
 
-Người viết: Nguyễn Lê Khôi Nguyên. Cập nhật: 14/12/2026. **Bản nháp tham khảo, chờ nhóm chốt cấu trúc báo cáo.**
+Người viết: Nguyễn Lê Khôi Nguyên. Cập nhật: 15/12/2026. **Bản nháp tham khảo, chờ nhóm chốt cấu trúc báo cáo.**
 
 File này trình bày các mốc **chưa làm xong** tại thời điểm báo cáo GĐ1: mục tiêu, cơ sở lý thuyết, các phương án và lý do chọn, cách thực hiện, tiêu chí đánh giá, và kế hoạch GĐ2. Kết quả đã đo nằm ở [`03_KET_QUA_CAMERA.md`](03_KET_QUA_CAMERA.md). Làm song song: mốc nào làm xong thì chuyển kết quả sang 03 và đổi trạng thái ở bảng dưới.
 
@@ -14,7 +14,7 @@ Chi tiết kỹ thuật đầy đủ (tên topic, tham số, bước code) ở [
 
 ```
 M4 camera đo được ──► M5 camera biết mình ở đâu so với robot ──► M6 vật ở đâu so với robot
-      ✅                         🟡                                        ⏳
+      ✅                    ✅ (cách A, GĐ1)                                🟡
                                   │                                        │
                                   └── cách B (tag trên kẹp) ──┐            ▼
                                                               ├──► M9 PBVS vòng kín ◄── M8 nhìn rồi đi (vòng hở)
@@ -22,12 +22,12 @@ M4 camera đo được ──► M5 camera biết mình ở đâu so với robot
 M10 đám mây điểm (camera 3D) ── thay khâu M6, giữ nguyên M5, M8, M9      ⏳ chờ camera 3D
 ```
 
-| Mốc | Yêu cầu đề tài | Trạng thái 14/12 | Dự kiến |
+| Mốc | Yêu cầu đề tài | Trạng thái 15/12 | Dự kiến |
 |---|---|---|---|
-| M5 cách A | Y3 | 🟡 Camera đã lên giá | GĐ1 nếu kịp, không thì đầu GĐ2 |
+| M5 cách A | Y3 | ✅ Mức GĐ1: RMS kiểm tra 8,7 mm (03 §2) | GĐ2 làm lại đầy đủ để đạt < 5 mm |
 | M5 cách B | Y3, cần cho M9 | ⏳ | GĐ2 |
-| M6 | Y4 | ⏳ | GĐ2 (có thể viết khung code trong GĐ1) |
-| M8 | Y5, Y6 | ⏳ | GĐ2 |
+| M6 | Y4 | 🟡 Đã thiết kế, đang hiện thực | GĐ1 |
+| M8 | Y5, Y6 | ⏳ | GĐ1 nếu kịp, không thì đầu GĐ2 |
 | M9 | Y5, Y6 | ⏳ | GĐ2 |
 | M10 | Y2 | ⏳ chờ camera 3D | GĐ2 nếu có thiết bị |
 
@@ -47,7 +47,9 @@ Tìm X = T_base_cam: vị trí và hướng của camera trong khung đế robot
 T_base_tag = T_base_cam · T_cam_tag
 ```
 
-Camera đứng yên nên X là hằng số, phát lên cây TF dưới dạng transform tĩnh `base_link → camera_optical_frame`.
+Camera đứng yên nên X là hằng số, phát lên cây TF dưới dạng transform tĩnh `base_link → camera_fixed_optical_frame`.
+
+**Tên khung camera (chốt 15/12 với Kiên):** URDF giữ nguyên chuỗi `link_6 → camera_link → camera_optical_frame` (di sản từ lúc camera gắn trên cổ tay, nay không dùng). Camera cố định dùng khung **mới** `camera_fixed_optical_frame` (đặt qua `frame_id` trong `vision.yaml`), để không có khung nào hai cha và không phải sửa URDF dùng chung.
 
 ### 2.2 Bố trí camera: eye-to-hand hay eye-in-hand
 
@@ -66,11 +68,12 @@ Thực tế GĐ1 cũng cho thấy nhược điểm của camera gắn trên robo
 | Phương án | Dữ liệu cần | Ưu | Nhược |
 |---|---|---|---|
 | Đo bằng thước / bản vẽ | Kích thước giá | Nhanh | Sai số hướng lớn (1° ≈ 14 mm ở 0,8 m), không kiểm chứng được |
-| **A. Khớp điểm (Kabsch/SVD)**, chọn làm trước | Vị trí tâm tag trong khung camera và trong khung robot (chạm đầu kẹp), 8–15 điểm | Nghiệm đóng, chính xác tối ưu theo bình phương tối thiểu; chỉ dùng vị trí tag (phần PnP đo tốt nhất); không cần gắn gì lên robot | Phải jog robot chạm từng điểm, chậm; phụ thuộc độ chính xác `tcp` |
+| C. Tag trên bệ thép (Kabsch với các góc tag) | 2–3 tag dán trên bệ phía trước robot; vị trí tag đo bằng thước từ góc bệ (khung `pedestal_corner_*` trong URDF) | Vài phút, **không cần chạy robot**; để lại 1 tag làm mốc kiểm tra camera bị xê dịch mỗi buổi | Phụ thuộc thước đo vị trí robot trên bệ và độ song song đế–bệ (1° ≈ 5 mm ở 30 cm): chỉ dùng làm giá trị ban đầu và kiểm tra. **Không áp dụng được ở bố trí hiện tại:** từ vị trí giá, camera không thấy đủ mặt bệ |
+| **A. Khớp điểm (Kabsch/SVD)**, chọn cho GĐ1 | Vị trí tâm tag trong khung camera và trong khung robot (chạm đầu kẹp), 8–15 điểm | Nghiệm đóng, chính xác tối ưu theo bình phương tối thiểu; chỉ dùng vị trí tag (phần PnP đo tốt nhất); không cần gắn gì lên robot | Phải jog robot chạm từng điểm, chậm; phụ thuộc độ chính xác `tcp` |
 | **B. AX = XB / AX = ZB** (Tsai–Lenz, Park–Martin, `cv2.calibrateRobotWorldHandEye`), làm ở GĐ2 | Tag gắn trên kẹp, 15–25 tư thế robot, quay quanh ≥ 2 trục | Tự động, ra cả T_tcp_tag mà M9 cần | Dùng cả hướng tag (kém chính xác hơn vị trí); cần tag cỡ nhỏ, phải khai báo cạnh riêng qua `tag_sizes` (03 §1.7a) |
 | Gói `easy_handeye2` | Như B | Có giao diện sẵn | Thêm phụ thuộc, khó tuỳ biến cho RC5 |
 
-Chọn A trước vì đơn giản, kết quả kiểm chứng trực tiếp, đủ cho M6, M8. B bắt buộc ở GĐ2 vì M9 cần thêm Y = T_tcp_tag; khi đó so sánh X của A và B (yêu cầu Y6).
+Thứ tự: A là kết quả chính (kiểm chứng trực tiếp bằng đầu kẹp, đủ cho M6, M8). C dự định làm giá trị ban đầu và mốc kiểm tra hằng ngày nhưng không dùng được vì camera không thấy bệ; mốc kiểm tra hằng ngày thay bằng 1–2 điểm chạm cố định đã đánh dấu trên sàn. B bắt buộc ở GĐ2 vì M9 cần thêm Y = T_tcp_tag; khi đó so sánh X của A và B (yêu cầu Y6).
 
 ### 2.4 Lý thuyết cách A: thuật toán Kabsch
 
@@ -106,11 +109,16 @@ A_i · Y = X · B_i                    (dạng AX = ZB)
 
 Các phương pháp tách phần quay rồi phần tịnh tiến (Tsai–Lenz 1989, Park–Martin 1994) hoặc giải đồng thời. Robot chỉ tịnh tiến thì bài toán suy biến, nên phải xoay kẹp quanh ít nhất hai trục. OpenCV viết cho eye-in-hand; với eye-to-hand phải truyền các tư thế đảo (bảng đổi vai tham số ở docs/02 §5.1).
 
-### 2.6 Kế hoạch thực hiện cách A
+### 2.6 Thực hiện
 
-| Bước | Việc | Ghi chú |
-|---|---|---|
-| 1 | Cố định giá camera, đánh dấu vị trí; sửa URDF bỏ khung camera dưới `link_6` (tham số xacro `camera_mount:=none\|hand`) | URDF dùng chung, **thống nhất với Kiên trước** |
+GĐ1 đã làm cách A: 7 điểm hiệu chuẩn, 4 điểm kiểm tra, RMS kiểm tra 8,7 mm. Quy trình, số liệu và đánh giá ở 03 §2. Code: `rc5_vision/rc5_vision/kabsch.py` (hàm thuần + `pytest`), `m5_collect.py`, `m5_solve.py`.
+
+GĐ2 làm lại cách A đầy đủ: 10–12 điểm hiệu chuẩn trải đều vùng làm việc và theo độ cao, 5 điểm kiểm tra, chạm bằng chế độ jog theo trục; TCP đã hiệu chuẩn bằng pivot. Sau đó cách B (mục 2.5).
+
+**Xong khi:** lệch ≤ 10 mm ở 5 điểm mới (tốt: < 5 mm); làm lại toàn bộ trong < 15 phút khi giá bị xê dịch.
+
+---|---|---|
+| 1 | Cố định giá camera, đánh dấu vị trí; đổi `frame_id` trong `vision.yaml` thành `camera_fixed_optical_frame` | Không sửa URDF |
 | 2 | Viết `rc5_vision/rc5_vision/kabsch.py` (hàm thuần) + `pytest`: tạo R, t giả, thêm nhiễu, kiểm tra giải lại đúng | Không cần robot |
 | 3 | Script ghi mẫu: trung bình p_cam từ `/rc5_vision/tags` (vài chục ảnh), đọc q từ `tf2_echo base_link tcp` / `pose_capture` | |
 | 4 | Lấy 8–15 điểm trên robot thật (kẹp đóng, chúc thẳng xuống, jog chậm bằng bảng dạy) | Có Kiên, E-STOP trong tầm tay |
@@ -131,12 +139,12 @@ Thay tư thế vật gán cứng trong `pick_place.yaml` bằng tư thế đo t�
 T_base_obj = T_base_cam · T_cam_tag · T_tag_obj,     T_tag_obj = tịnh tiến (0, 0, −h/2) dọc pháp tuyến tag
 ```
 
-TF của ROS tự nối chuỗi này khi `base_link → camera_optical_frame` (M5) và `camera_optical_frame → tag_<id>` (`tag_detector`) cùng nằm trên một cây.
+TF của ROS tự nối chuỗi này khi `base_link → camera_fixed_optical_frame` (M5, static TF trong `vision.launch.py`) và `camera_fixed_optical_frame → tag_<id>` (`tag_detector`) cùng nằm trên một cây.
 
 Xử lý:
 - **Lọc theo tuổi:** chỉ dùng số đo mới hơn ~0,5 s.
 - **Lọc trung vị** N lần đo gần nhất cho vị trí và góc xoay quanh z: trung vị chịu được giá trị nhảy bất thường tốt hơn trung bình.
-- **Kiểm tra vật nằm phẳng:** góc giữa trục z của tag và trục z của `base_link` phải nhỏ hơn ngưỡng (ví dụ 10°), nếu không thì báo không gắp được.
+- **Kiểm tra vật nằm phẳng:** góc giữa trục z của tag và trục z của `base_link` phải nhỏ hơn ngưỡng (chọn 15°), nếu không thì báo không gắp được.
 - **Góc xoay vật** ψ lấy từ trục x của tag chiếu xuống mặt phẳng ngang.
 
 Sai số vị trí vật ≈ sai số M5 + sai số tag tại vị trí đó. Đây là sai số của vòng hở, lý do cần M9.
@@ -147,7 +155,7 @@ Sai số vị trí vật ≈ sai số M5 + sai số tag tại vị trí đó. Đ
 |---|---|---|
 | Đổi khung | Tự nhân ma trận trong node / dùng cây TF | **TF**: thống nhất với cả hệ thống, RViz xem được |
 | Đầu ra | `geometry_msgs/PoseArray` / message riêng `rc5_interfaces/ObjectArray` | PoseArray trước, message riêng khi ổn định |
-| Cách `rc5_pick` lấy dữ liệu | Nghe topic / gọi service | **Service** `/rc5_vision/get_object`: lấy đúng lúc cần, tư thế đã ổn định |
+| Cách `rc5_pick` lấy dữ liệu | Đọc TF / gọi service | **GĐ1: đọc TF `object_<id>`**: node chỉ phát TF khi vật đang thấy và nằm phẳng, `rc5_pick` đọc một lần lúc robot đứng ngoài tầm camera; không phải thêm gói. **GĐ2: service** `/rc5_vision/get_object` (gói `rc5_interfaces`, kiểu `.srv` riêng), trả cả ước lượng gần nhất khi vật tạm bị che, cần cho M9 |
 | Che khuất (eye-to-hand) | | Đưa robot về tư thế chờ ngoài tầm camera trước khi đo |
 
 ### 3.3 Kế hoạch và tiêu chí
@@ -249,9 +257,10 @@ Kế hoạch: hỏi GVHD mượn camera 3D. Không có thiết bị thì giữ �
 
 | Tuần | Nội dung | Nhân sự | Kết quả mong đợi / tiêu chí |
 |---|---|---|---|
-| Trước 21/12 (GĐ1, nếu kịp) | M5 cách A; khung code `kabsch.py` + test | N; K hỗ trợ robot thật | `camera_extrinsics.yaml`, lệch ≤ 10 mm ở 5 điểm mới |
-| 1–2 | Hoàn tất M5 cách A (nếu GĐ1 chưa xong); gắn tag lên kẹp, khai báo cạnh qua `tag_sizes`; **M5 cách B** | N; K duyệt sửa URDF | Có X và Y = T_tcp_tag, sai số dư < 5 mm; bảng so sánh X giữa A và B |
-| 2–3 | **M6** `object_locator` + service; nối `pick_place --from-camera` | N; K tích hợp `rc5_pick` | Dao động < 2 mm, < 1°; `--dry-run` chạy với tư thế từ camera |
+| Trước 21/12 (GĐ1) | M5 cách A ✅; M6 `object_locator` (TF); M8 nếu kịp | N; K hỗ trợ robot thật, tích hợp `rc5_pick` | M5: RMS kiểm tra 8,7 mm. M6: dao động < 2 mm, < 1° |
+| 1–2 | Làm lại M5 cách A đầy đủ (10–12 điểm trải theo độ cao, chạm bằng jog X-Y-Z, mục tiêu < 5 mm); gắn tag lên kẹp, khai báo cạnh qua `tag_sizes`; **M5 cách B** | N | Có X và Y = T_tcp_tag, sai số dư < 5 mm; bảng so sánh X giữa A và B |
+| 1–2 | **Đo kiểm sai số hệ thống** (GĐ1 mới đo nhanh bằng thước): TCP bằng phương pháp pivot / 4 điểm (offset dọc + ngang); kiểm mô hình robot qua `link_6` ở ≥ 5 tư thế; độ dày bệ và vị trí sàn; đo lặp lần lệch 1,9 cm ngày 14/12 | N; K duyệt sửa URDF | Bảng sai số TCP (mục tiêu ~1 mm) và mô hình robot; URDF cập nhật |
+| 2–3 | **M6** hoàn thiện: service + gói `rc5_interfaces`; nối `pick_place --from-camera` (nếu GĐ1 chưa xong) | N; K tích hợp `rc5_pick` | Dao động < 2 mm, < 1°; `--dry-run` chạy với tư thế từ camera |
 | 3–5 | **M8** `objects.yaml`, tư thế gắp, planning scene, thử 10 lần | N; K trên robot thật | Gắp ≥ 8/10; bảng độ lệch kẹp–vật |
 | 1–4 (song song) | `pbvs_core.py` + `pytest` | N | Test hội tụ, dừng an toàn đạt |
 | 5–8 | **M9** node `pbvs_servo`: robot ảo + camera giả, rồi robot thật | N thuật toán; K nối topic jog, an toàn | 10/10 hội tụ < 2 mm, < 1°; gắp ≥ 9/10 |
@@ -268,6 +277,7 @@ Kế hoạch: hỏi GVHD mượn camera 3D. Không có thiết bị thì giữ �
 | Tag nhỏ trên kẹp đo kém ở xa | Sai số Y và M9 | Tag to nhất có thể không che ngón; camera ≤ 0,7 m; lọc nhiễu |
 | Kẹp che tag vật khi tới sát | Mất T_c_O | Vật đứng yên: giữ giá trị đo cuối; camera nhìn xiên 30–45° |
 | Không có camera 3D | Y2 chỉ có lý thuyết | Thử chuỗi xử lý trên dữ liệu mẫu |
+| TCP / mô hình kẹp sai (GĐ1 phát hiện kẹp dài hơn URDF 4 cm) | Sai vị trí gắp, sai M5 cách A | GĐ1 sửa theo đo thước (tcp 0,175); GĐ2 hiệu chuẩn TCP bằng pivot, kiểm sai số mô hình robot |
 
 ---
 

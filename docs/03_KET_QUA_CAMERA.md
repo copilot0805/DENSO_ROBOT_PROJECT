@@ -1,14 +1,14 @@
 # Kết quả thực hiện phần camera (M4 → M8)
 
-Người thực hiện: Nguyễn Lê Khôi Nguyên. Cập nhật: 14/12/2026.
+Người thực hiện: Nguyễn Lê Khôi Nguyên. Cập nhật: 15/12/2026.
 
 File này ghi **những gì đã làm và đo được**, viết dần theo từng mốc. Phần chưa làm (lý thuyết, cách làm, kế hoạch GĐ2) nằm ở [`04_LY_THUYET_VA_KE_HOACH_GD2.md`](04_LY_THUYET_VA_KE_HOACH_GD2.md). Mốc nào xong thì chuyển từ 04 sang đây.
 
-| Mốc | Nội dung | Trạng thái 14/12 |
+| Mốc | Nội dung | Trạng thái 15/12 |
 |---|---|---|
 | M4 | Camera, hiệu chuẩn nội, kiểm tra đo khoảng cách bằng AprilTag | ✅ Xong (mục 1) |
-| M5 | Hiệu chuẩn camera với robot (eye-to-hand) | 🟡 Camera đã đưa ra giá cố định, chưa lấy mẫu |
-| M6 | Node `object_locator` | ⏳ Chưa làm |
+| M5 | Hiệu chuẩn camera với robot (eye-to-hand) | ✅ Cách A, mức GĐ1 (mục 2) |
+| M6 | Node `object_locator` | 🟡 Đã thiết kế, đang hiện thực (mục 3) |
 | M8 | Nhìn rồi đi (vòng hở) | ⏳ Chưa làm |
 
 ---
@@ -92,7 +92,7 @@ So khoảng cách camera báo d = √(x² + y² + z²) (số mm vẽ trên `debu
 | Tag kê trên hộp | 358 | 358 | ≈ 0 mm |
 | Tag trên sàn | 501 | 505 | +4 mm (0,8 %) |
 | Tag trên sàn, lần 2 | 499 | 501 | +2 mm (0,4 %) |
-| Camera trên giá cố định | ❓ chưa đo thước | 697 | |
+| Camera trên giá cố định, tag 50 mm (id 1) | ≈ 572 | 577 | +5 mm (0,9 %) |
 
 | ![358 mm](img/m4/m4_02_tag_358mm.jpg) | ![505 mm](img/m4/m4_03_tag_505mm.jpg) | ![501 mm](img/m4/m4_04_tag_501mm.jpg) |
 |---|---|---|
@@ -138,7 +138,7 @@ Camera đã hiệu chuẩn được tháo khỏi đầu robot, gắn lên giá c
 Còn phải làm trước khi lấy mẫu M5:
 - Cố định giá: đánh dấu vị trí chân ghế trên sàn (x, y), giữ độ cao z và hướng camera không đổi. Lệch hướng 1° làm điểm ở 0,8 m dời ~14 mm, vượt ngưỡng M5.
 - Kiểm tra khoảng cách an toàn giữa robot (vùng quay J1) và tay đỡ camera; cố định dây camera.
-- Đo thước điểm 697 mm để thêm vào bảng 1.6.
+- Đo thước ở vị trí giá cố định: đã đo (bảng 1.6, dòng cuối).
 - Mỗi lần giá bị xê dịch: hiệu chuẩn M5 lại (không cần hiệu chuẩn nội lại).
 
 ### 1.9 File sinh ra
@@ -152,13 +152,88 @@ Máy khác dùng chung camera này: chép file bản sao vào `~/.ros/camera_inf
 
 ---
 
-## 2. M5: hiệu chuẩn camera với robot
+## 2. M5: hiệu chuẩn camera với robot (cách A, mức GĐ1)
 
-Chưa có kết quả. Lý thuyết, phương án và kế hoạch: 04 §2.
+### 2.1 Mục tiêu
+
+Tìm X = T_base_cam, tư thế camera cố định trong khung đế robot, để đổi tư thế tag từ khung camera sang khung robot: T_base_tag = T_base_cam · T_cam_tag. Lý thuyết và so sánh phương án: 04 §2. GĐ1 làm **cách A** (khớp điểm, thuật toán Kabsch/SVD). Tiêu chí: lệch ≤ 10 mm ở các điểm kiểm tra không dùng lúc giải (tốt: < 5 mm).
+
+### 2.2 Bố trí và khung toạ độ
+
+- Camera trên giá cố định (mục 1.8), cách gốc `base_link` khoảng 0,92 m, nhìn xiên xuống vùng gắp.
+- Khung camera: `camera_fixed_optical_frame` (đặt qua `frame_id` trong `vision.yaml`). URDF giữ nguyên, không có khung nào hai cha (04 §2.1).
+- Tag: AprilTag 36h11 id 0, cạnh 50 mm, dán phẳng trên bìa cứng; hai mẫu dùng bản in cạnh 48 mm, toạ độ camera của các mẫu này đã hiệu chỉnh theo tỉ lệ 48/50 (lý do: mục 1.7a).
+- Điểm chạm: mút ngón kẹp (kẹp đóng). Vị trí tính từ gốc `link_6` cộng đoạn 175 mm dọc trục z của `link_6` (đo bằng thước: đĩa bích 20 mm + adapter in 3D 20 mm + kẹp 134 mm, mục 2.6).
+
+### 2.3 Quy trình
+
+Script `rc5_vision/rc5_vision/m5_collect.py` (lấy mẫu) và `m5_solve.py` (giải), dùng hàm thuần `kabsch.py` (có `pytest`).
+
+Mỗi điểm:
+1. Robot ở ngoài tầm camera, đặt tag ở chỗ mới. Script lấy trung bình vị trí tâm tag trong khung camera p_cam qua 30 ảnh.
+2. Jog robot bằng bàn phím (`jog_all`, bước 0,5° khi tới gần) cho mút kẹp chạm tâm tag. Script đọc TF `base_link → link_6` và tính điểm chạm q.
+3. Nhấc robot ra, đo lại tag. Tag lệch > 1,5 mm so với lần đầu (bị đẩy khi chạm) thì bỏ điểm.
+
+Điểm trải trên mặt sàn và trên vật kê cao 4–10 cm. Mỗi điểm gắn nhãn hiệu chuẩn (calib) hoặc kiểm tra (check); điểm check không tham gia lúc giải.
+
+### 2.4 Kết quả
+
+Độ dao động của p_cam khi tag đứng yên: 0,1–0,4 mm (30 ảnh); đo lại sau khi chạm: lệch 0,1–0,5 mm.
+
+**Sai số dư ở 7 điểm hiệu chuẩn** e_i = ‖R·p_i + t − q_i‖:
+
+| Điểm | Vị trí | Độ cao q_z (mm) | e_i (mm) |
+|---|---|---|---|
+| P1 | sàn | −12 | 8,5 |
+| P2 | sàn | −1 | 7,6 |
+| P3 | sàn | 5 | 8,7 |
+| P4 | sàn | −12 | 10,6 |
+| P5 | vật kê | 91 | 6,6 |
+| P6 | vật kê | 47 | 4,4 |
+| P7 | vật kê | 50 | 9,4 |
+| **RMS** | | | **8,2** |
+
+**Kiểm tra chéo ở 4 điểm mới:**
+
+| Điểm | Vị trí | Độ cao q_z (mm) | Lệch (mm) |
+|---|---|---|---|
+| K1 | sàn | −11 | 7,2 |
+| K2 | sàn | −12 | 6,2 |
+| K3 | vật kê | 45 | 8,9 |
+| K4 | vật kê, rìa vùng làm việc | 44 | 11,5 |
+| **RMS** | | | **8,7** |
+
+**Kết quả hiệu chuẩn** (`base_link → camera_fixed_optical_frame`):
+
+| | Giá trị |
+|---|---|
+| Tịnh tiến t (mm) | (−295,1; 604,0; 625,0) |
+| Quaternion (x, y, z, w) | (−0,7054; 0,6941; −0,0588; 0,1307) |
+| Khoảng cách camera – gốc `base_link` | 918 mm |
+
+File: `rc5_vision/config/camera_extrinsics.yaml`.
+
+### 2.5 Đánh giá
+
+- RMS kiểm tra chéo 8,7 mm, trong ngưỡng 10 mm; 3/4 điểm ≤ 10 mm. Điểm lệch nhất (K4, 11,5 mm) nằm trên cao, ở rìa vùng làm việc, xa trọng tâm các điểm hiệu chuẩn. Kết quả đủ cho M6, M8 với vật cỡ 5 cm; chưa đạt mức tốt (< 5 mm).
+- Sai số dư cùng cỡ với sai số kiểm tra (8,2 so với 8,7 mm): không có dấu hiệu quá khớp, sai số chủ yếu là nhiễu đo của từng điểm.
+- Nguồn sai số chính:
+  - Chạm tâm tag bằng mắt khi jog từng khớp: bước 0,5° ở khớp gốc dời mút kẹp 3–5 mm.
+  - Điểm chạm tính theo chiều dài kẹp đo bằng thước (mục 2.6); kẹp hơi nghiêng khi chạm thì sai lệch chiều dài thành sai lệch ngang.
+  - Sai số chiều sâu của tag ở 0,6–0,7 m (dự đoán ở mục 1.6: 7–9 mm cho một ảnh; trung bình 30 ảnh giảm nhiễu nhưng không giảm sai lệch hệ thống).
+  - Ít điểm trên cao: phần quay của nghiệm được xác định chủ yếu bởi các điểm trên sàn.
+- Hướng cải thiện (GĐ2, 04 §7): 10–12 điểm trải đều theo độ cao, chạm bằng chế độ jog theo trục X-Y-Z, hiệu chuẩn TCP bằng phương pháp pivot, rồi cách B.
+
+### 2.6 Phát hiện phụ: chiều dài kẹp so với URDF
+
+Khi kiểm tra mô hình robot trước lúc lấy mẫu: vị trí `link_6` trong mô hình khớp với thước (64,7 so với 64 cm trên sàn), nhưng mút ngón kẹp thật cách gốc `link_6` **175 mm**, trong khi URDF đặt `tcp_z = 0,142` (mesh kẹp chưa tính đĩa bích 20 mm và adapter in 3D 20 mm). Quay J6 ±90° quanh một điểm đánh dấu, mút kẹp không vẽ vòng: không có lệch ngang. Đề xuất sửa `tcp_z = 0,175` và dời mesh kẹp xuống 40 mm (nhánh riêng, Kiên duyệt). M5 dùng trực tiếp 175 mm nên không phụ thuộc giá trị trong URDF.
 
 ## 3. M6: node `object_locator`
 
-Chưa có kết quả. Xem 04 §3.
+Đang hiện thực. Thiết kế đã chốt (chi tiết 04 §3):
+- Node đọc TF `base_link → tag_<id>` (chuỗi tự nối từ hiệu chuẩn M5 và `tag_detector`), lọc theo tuổi (< 0,5 s) và trung vị 5 số đo gần nhất, suy tâm vật (hạ nửa chiều cao vật theo `objects.yaml`), tính góc xoay quanh trục z.
+- Chỉ phát TF `object_<id>` khi vật đang được nhìn thấy và nằm phẳng (nghiêng ≤ 15°); kèm `PoseArray` để theo dõi.
+- `rc5_pick` đọc TF này qua tuỳ chọn `--from-camera <id>`.
 
 ## 4. M8: nhìn rồi đi
 
