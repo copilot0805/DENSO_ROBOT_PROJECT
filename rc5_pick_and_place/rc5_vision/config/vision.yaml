@@ -20,3 +20,11 @@
     publish_tf: true
     debug_image: true
     tf_prefix: tag_
+
+/object_locator:
+  ros__parameters:
+    objects_file: ''             # rỗng: share/rc5_vision/config/objects.yaml
+    rate_hz: 10.0
+    max_age: 0.5                 # s, bỏ số đo cũ hơn
+    window: 5                    # số đo lấy trung vị
+    max_tilt_deg: 15.0           # nghiêng hơn thì không phát TF object_<id>

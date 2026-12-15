@@ -25,6 +25,7 @@ setup(
             'camera_node = rc5_vision.camera_node:main',
             'tag_detector = rc5_vision.tag_detector:main',
             'make_tag = rc5_vision.make_tag:main',
+            'object_locator = rc5_vision.object_locator:main',
         ],
     },
 )

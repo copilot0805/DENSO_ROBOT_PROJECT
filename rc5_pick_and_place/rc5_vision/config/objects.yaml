@@ -1,0 +1,4 @@
+# M6: vật gắp, khoá = id AprilTag dán trên mặt trên của vật. size [x, y, z] (m), chiều cao = size[2].
+# Tag vật khác 50 mm thì khai báo thêm trong tag_sizes (vision.yaml).
+objects:
+  0: {name: hop_thu, size: [0.05, 0.05, 0.05]}
