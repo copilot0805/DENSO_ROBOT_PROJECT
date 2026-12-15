@@ -1,0 +1,16 @@
+# M5 cách C: các tag dán phẳng trên bệ thép, mặt in hướng lên, cạnh tag song song cạnh bệ.
+# Hướng dán (0/90/180/270°) không cần ghi: m5_solve tự thử và chọn.
+#
+# corner: khung góc bệ trong URDF (pedestal_corner_front_left, _front_right, _back_left, _back_right).
+# dx, dy: vị trí TÂM tag so với góc đó, mét, theo trục song song base_link:
+#   +x = sang phải (đứng sau robot nhìn về phía trước), +y = về phía trước robot.
+#   Ví dụ tag đo từ góc trước-trái: cách cạnh trái 0,120 m, cách cạnh trước 0,045 m -> dx: 0.120, dy: -0.045
+#   Tag đo từ góc trước-phải: cách cạnh phải 0,080 m, cách cạnh trước 0,050 m      -> dx: -0.080, dy: -0.050
+# Đo bằng thước tới mm; sai 1 mm ở đây là sai 1 mm trong kết quả.
+# size: cạnh ô vuông đen ngoài cùng (m), đo lại sau khi in.
+# Dùng id khác tag vật (0..3) và tag kẹp (9). Tag cỡ khác 50 mm thì khai thêm trong vision.yaml: tag_sizes.
+
+tags:
+  - {id: 5, size: 0.05, corner: pedestal_corner_front_left,  dx: 0.075, dy: -0.045}
+  - {id: 6, size: 0.05, corner: pedestal_corner_front_right, dx: -0.075, dy: -0.045}
+  - {id: 7, size: 0.05, corner: pedestal_corner_front_left,  dx: 0.150, dy: -0.140}
