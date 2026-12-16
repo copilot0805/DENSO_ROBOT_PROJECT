@@ -12,6 +12,7 @@ Thành viên: Kiên, Nguyễn Lê Khôi Nguyên.
 | Cài máy, kiểm tra phiên bản ROS 2 / RViz / MoveIt, đấu nối phần cứng, attach/detach USB vào WSL, build và chạy | [`docs/01_HUONG_DAN_CAI_DAT_VA_PHAN_CUNG.md`](docs/01_HUONG_DAN_CAI_DAT_VA_PHAN_CUNG.md) |
 | Hiểu dự án làm gì, các khái niệm ROS 2/TF/MoveIt/camera, các mốc đã xong, nhiệm vụ phần camera | [`docs/02_KIEN_THUC_DU_AN_VA_NHIEM_VU.md`](docs/02_KIEN_THUC_DU_AN_VA_NHIEM_VU.md) |
 | Chi tiết kỹ thuật từng mốc (M0 đến M10), giao thức RC5, các vấn đề đã biết | [`rc5_pick_and_place/README.md`](rc5_pick_and_place/README.md) |
+| Kiểm tra mô hình RViz/MoveIt có trùng robot thật (J1–J6) | [`docs/05_KIEM_TRA_MO_HINH_VOI_ROBOT_THAT.md`](docs/05_KIEM_TRA_MO_HINH_VOI_ROBOT_THAT.md) |
 
 Kiểm tra môi trường nhanh: `bash rc5_pick_and_place/scripts/check_env.sh`.
 
@@ -49,7 +50,7 @@ DENSO_ROBOT_PROJECT/
 │   ├── rc5_pick/             chuỗi gắp đặt tự động qua MoveIt
 │   ├── rc5_teach/            dạy tay và phát lại, bảng dạy (Qt)
 │   ├── rc5_vision/           camera USB, hiệu chuẩn nội, nhận AprilTag
-│   └── scripts/              check_env.sh
+│   └── scripts/              check_env.sh, model_check.py (so URDF với robot thật)
 ├── rc5_programs/             chương trình dạy tay mẫu (YAML) cho rc5_teach
 └── ros2_arctos_HCMUT/        code và báo cáo luận văn thạc sĩ dùng để THAM KHẢO (không build)
 ```
