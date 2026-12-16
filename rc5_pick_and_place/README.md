@@ -34,7 +34,7 @@ rc5_pick_and_place/
 ├── rc5_pick/            Python: chuỗi gắp đặt tự động qua MoveIt, vật gán cứng (M7)
 ├── rc5_teach/           Python: dạy tay và phát lại chương trình YAML (M3)
 ├── rc5_vision/          Python: camera USB (OpenCV), hiệu chuẩn nội, nhận AprilTag (M4); sẽ thêm M5, M6, M9
-└── scripts/             check_env.sh
+└── scripts/             check_env.sh, model_check.py (so URDF với robot thật, xem ../docs/05)
 ```
 
 ## Tiến độ theo mốc
