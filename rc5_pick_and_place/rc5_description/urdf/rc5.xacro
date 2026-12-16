@@ -34,6 +34,8 @@
     material_name="blue"
   />
 
+  <!-- link_2 CŨ (trước 16/12), giữ lại để đối chiếu. Mesh CAD cánh tay trên nghiêng 1,93° ra trước,
+       khớp với vị trí J3 cũ (xem joint_3 bên dưới):
   <xacro:rc5_link
     name="link_2"
     inertia_origin_xyz="-0.068043780087778 0.014140910340166 0.158490980475755"
@@ -46,6 +48,24 @@
     iyz="-0.0372886990528127"
     izz="0.0935514301099311"
     origin_xyz="0 0 0" origin_rpy="0 0 0"
+    material_name="gray"
+  />
+  -->
+  <!-- link_2 MỚI (16/12): xoay mesh và trọng tâm 0,033607 rad (1,93°) quanh trục x của link_2
+       để khuỷu của mesh nằm đúng trục J3 mới (0, 0, 0,365). Chỉ đổi phần hiển thị, va chạm, quán tính;
+       động học do joint_2, joint_3 quyết định. -->
+  <xacro:rc5_link
+    name="link_2"
+    inertia_origin_xyz="-0.068043780087778 0.008807572 0.158876628"
+    inertia_origin_rpy="0.033607 0 0"
+    mass="43.339"
+    ixx="0.977219187562445"
+    ixy="0.00144844221271251"
+    ixz="-0.021078642737214"
+    iyy="0.940664030252845"
+    iyz="-0.0372886990528127"
+    izz="0.0935514301099311"
+    origin_xyz="0 0 0" origin_rpy="0.033607 0 0"
     material_name="gray"
   />
 
@@ -116,6 +136,19 @@
     mimic=""
   />
 
+  <!-- SỬA 16/12 theo đo robot thật (docs/05_KIEM_TRA_MO_HINH_VOI_ROBOT_THAT.md,
+       dữ liệu rc5_pick_and_place/scripts/model_check_data/model_check_20261216_1053.yaml).
+       Mô hình cũ lệch 12 đến 14 mm ở mặt bích J6 so với vị trí RC5 báo; sau khi sửa joint_2, joint_3
+       thì trùng RC5 tới 0,01 mm và 0,007 độ (hệ đế RC5 = base_link xoay -90 độ quanh z, cùng gốc).
+       Kích thước đúng (catalog DENSO VS-6577, cũng là số RC5 dùng): trục J2 cao 335 mm so với đáy đế,
+       J2 tới J3 365 mm thẳng đứng ở tư thế 0, J3 tới J4 lệch 90 mm, J4 tới J5 405 mm, J5 tới mặt bích 80 mm
+       (mặt bích ở z = 0,028 m trong link_6).
+       HỆ QUẢ: camera_extrinsics.yaml (M5) và các tư thế Cartesian ghi theo mô hình cũ (bước line trong
+       rc5_programs/demo3.yaml, pick/place trong rc5_pick/config/pick_place.yaml) lệch khoảng 14 mm,
+       chủ yếu theo chiều đứng, so với mô hình mới. Phải hiệu chuẩn lại camera và dạy lại (hoặc đổi)
+       các tư thế đó trước khi chạy trên robot thật. -->
+
+  <!-- joint_2 CŨ: trục J2 cao 0,183 + 0,150 = 0,333 m, thiếu 2 mm:
   <xacro:rc5_joint
     name="joint_2" type="revolute"
     parent="link_1" child="link_2"
@@ -124,11 +157,33 @@
     limit_l="-1.7453" limit_u="2.3562" limit_e="100" limit_v="3.4907" damping="1.0" friction="0.5"
     mimic=""
   />
+  -->
+  <!-- joint_2 MỚI: trục J2 cao 0,183 + 0,152 = 0,335 m -->
+  <xacro:rc5_joint
+    name="joint_2" type="revolute"
+    parent="link_1" child="link_2"
+    origin_xyz="-0.048 0.075 0.152" origin_rpy="0 0 0"
+    axis_xyz="-1 0 0"
+    limit_l="-1.7453" limit_u="2.3562" limit_e="100" limit_v="3.4907" damping="1.0" friction="0.5"
+    mimic=""
+  />
 
+  <!-- joint_3 CŨ: J3 lệch 12,3 mm ra trước so với phương thẳng đứng qua J2 (mô hình CAD lắp cánh tay
+       trên nghiêng 1,93 độ; độ dài vẫn đúng 365 mm):
   <xacro:rc5_joint
     name="joint_3" type="revolute"
     parent="link_2" child="link_3"
     origin_xyz="0 0.012264 0.36479" origin_rpy="0 0 0"
+    axis_xyz="-1 0 0"
+    limit_l="-2.0769" limit_u="2.949606436" limit_e="100" limit_v="3.4907" damping="0.5"
+    friction="0.3" mimic=""
+  />
+  -->
+  <!-- joint_3 MỚI: J3 thẳng phía trên J2, cách 365 mm -->
+  <xacro:rc5_joint
+    name="joint_3" type="revolute"
+    parent="link_2" child="link_3"
+    origin_xyz="0 0 0.365" origin_rpy="0 0 0"
     axis_xyz="-1 0 0"
     limit_l="-2.0769" limit_u="2.949606436" limit_e="100" limit_v="3.4907" damping="0.5"
     friction="0.3" mimic=""
