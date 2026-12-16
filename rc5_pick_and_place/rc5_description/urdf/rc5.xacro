@@ -248,8 +248,8 @@
     <origin xyz="0 0 0" rpy="-1.5707963267949 0 -1.5707963267949" />
   </joint>
 
-  <!-- ===== Bệ sắt dưới robot: 30 x 60 x 2,5 cm (đo 13/12) ===== -->
-  <!-- Mặt dưới đế robot (mesh base_link) nằm ở z = 0, nên mặt trên bệ ở z = 0, mặt dưới ở z = -0.025.
+  <!-- ===== Bệ sắt dưới robot: 30 x 60 x 2 cm (đo 13/12, sửa độ dày 16/12) ===== -->
+  <!-- Mặt dưới đế robot (mesh base_link) nằm ở z = 0, nên mặt trên bệ ở z = 0, mặt dưới ở z = -0.02.
        Hướng: cạnh DÀI (60 cm) chạy dọc trục y của base_link, tức hướng robot nhìn tới khi J1 = 0
        (+y là phía trước). Suy ra từ demo3: vật gắp ở J1 = -32,5 độ và chỗ đặt ở J1 = -18,4 độ,
        tia từ tâm robot ra vật cắt cạnh NGẮN phía trước. Giả sử đế robot bắt vít song song cạnh bệ.
@@ -266,8 +266,8 @@
   <xacro:arg name="pedestal_yaw" default="0.0" />
   <xacro:property name="ped_w" value="0.30" />   <!-- theo x (cạnh ngắn) -->
   <xacro:property name="ped_l" value="0.60" />   <!-- theo y (cạnh dài) -->
-  <xacro:property name="ped_t" value="0.025" />  <!-- dày -->
-  <xacro:property name="ped_m" value="${7850 * ped_w * ped_l * ped_t}" />  <!-- thép, khoảng 35 kg -->
+  <xacro:property name="ped_t" value="0.020" />  <!-- dày -->
+  <xacro:property name="ped_m" value="${7850 * ped_w * ped_l * ped_t}" />  <!-- thép, khoảng 28 kg -->
 
   <xacro:if value="$(arg pedestal)">
     <!-- Khung pedestal: tâm MẶT TRÊN của bệ; x, y song song cạnh bệ, z hướng lên -->
